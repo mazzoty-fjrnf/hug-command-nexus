@@ -13,6 +13,7 @@ import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as Demo1RouteImport } from './routes/demo1'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CentralIndexRouteImport } from './routes/central.index'
@@ -58,6 +59,11 @@ const LoginRoute = LoginRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Demo1Route = Demo1RouteImport.update({
+  id: '/demo1',
+  path: '/demo1',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -195,6 +201,7 @@ const SlugAdminEstoqueChecklistRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
+  '/demo1': typeof Demo1Route
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
+  '/demo1': typeof Demo1Route
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
+  '/demo1': typeof Demo1Route
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/demo'
+    | '/demo1'
     | '/entrar'
     | '/login'
     | '/recuperar-senha'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/demo'
+    | '/demo1'
     | '/entrar'
     | '/login'
     | '/recuperar-senha'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/demo'
+    | '/demo1'
     | '/entrar'
     | '/login'
     | '/recuperar-senha'
@@ -389,6 +401,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DemoRoute: typeof DemoRoute
+  Demo1Route: typeof Demo1Route
   EntrarRoute: typeof EntrarRoute
   LoginRoute: typeof LoginRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo1': {
+      id: '/demo1'
+      path: '/demo1'
+      fullPath: '/demo1'
+      preLoaderRoute: typeof Demo1RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -666,6 +686,7 @@ const SlugAdminRouteWithChildren = SlugAdminRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DemoRoute: DemoRoute,
+  Demo1Route: Demo1Route,
   EntrarRoute: EntrarRoute,
   LoginRoute: LoginRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
