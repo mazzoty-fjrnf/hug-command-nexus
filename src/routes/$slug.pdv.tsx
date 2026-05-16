@@ -83,6 +83,8 @@ function PdvPage() {
   const [showCaixa, setShowCaixa] = useState(false);
   const [showHist, setShowHist] = useState(false);
   const [showMesas, setShowMesas] = useState(false);
+  const [mesaPre, setMesaPre] = useState<string | null>(null);
+  const [mesasAbertasCount, setMesasAbertasCount] = useState(0);
   const [showDividir, setShowDividir] = useState(false);
   const [pulseUid, setPulseUid] = useState<string | null>(null);
   const [showObsGeral, setShowObsGeral] = useState(false);
