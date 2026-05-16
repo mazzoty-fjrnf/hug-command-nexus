@@ -516,14 +516,38 @@ function PdvPage() {
           </div>
 
           {modo === "mesa" && (
-            <Field label="Número da mesa" required>
-              <input
-                value={mesa}
-                onChange={(e) => setMesa(e.target.value)}
-                className="input-pdv"
-                placeholder="Ex.: 12"
-              />
-            </Field>
+            <>
+              <Field label="Número da mesa" required>
+                <input
+                  value={mesa}
+                  onChange={(e) => setMesa(e.target.value)}
+                  className="input-pdv"
+                  placeholder="Ex.: 12"
+                />
+              </Field>
+              <div
+                className="rounded-xl px-3 py-2.5 flex items-start gap-2"
+                style={{ background: "#FBF8F4", border: "1px solid rgba(11,11,15,0.06)" }}
+              >
+                <ClipboardList size={14} className="mt-0.5 text-stone-500" strokeWidth={2.2} />
+                <div className="flex-1">
+                  <p className="text-[11px] leading-snug text-stone-600">
+                    Itens da mesa vão acumulando na <strong>comanda</strong>. Para encerrar e
+                    cobrar, abra <strong>Mesas</strong> no topo.
+                  </p>
+                  {mesa.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => { setMesaPre(mesa.trim()); setShowMesas(true); }}
+                      className="mt-1.5 inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold"
+                      style={{ background: "#0B0B0F", color: "#FBF8F4" }}
+                    >
+                      Cobrar / fechar mesa {mesa.trim()}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
           )}
 
           {modo === "delivery" && (
