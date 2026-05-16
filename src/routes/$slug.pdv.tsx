@@ -1494,11 +1494,13 @@ function MesasAbertasDrawer({
   tenantId,
   userId,
   chavePix,
+  mesaInicial,
   onClose,
 }: {
   tenantId: string;
   userId: string;
   chavePix: string | null;
+  mesaInicial?: string | null;
   onClose: () => void;
 }) {
   const [mesas, setMesas] = useState<ComandaAberta[]>([]);
