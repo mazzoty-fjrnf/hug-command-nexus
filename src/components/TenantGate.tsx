@@ -16,6 +16,8 @@ function rotaPrecisaDeTenant(pathname: string): boolean {
   if (pathname === "/redefinir-senha") return false;
   if (pathname.startsWith("/acompanhar/")) return false;
   if (pathname.startsWith("/comprovante/")) return false;
+  if (pathname === "/demo" || pathname.startsWith("/demo/")) return false;
+  if (pathname === "/demo1" || pathname.startsWith("/demo1/")) return false;
   return true;
 }
 
