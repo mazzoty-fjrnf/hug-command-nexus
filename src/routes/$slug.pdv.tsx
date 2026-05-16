@@ -462,9 +462,32 @@ function PdvPage() {
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <IconBtn aria-label="Mesas abertas" onClick={() => setShowMesas(true)}>
-              <ClipboardList size={16} />
-            </IconBtn>
+            <button
+              type="button"
+              onClick={() => { setMesaPre(null); setShowMesas(true); }}
+              className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold transition-colors"
+              style={{
+                background: mesasAbertasCount > 0 ? "#FF5A1F" : "#F5F4F0",
+                color: mesasAbertasCount > 0 ? "#FFFFFF" : "#0B0B0F",
+              }}
+              aria-label={`Mesas abertas (${mesasAbertasCount})`}
+              title="Ver mesas abertas e fechar contas"
+            >
+              <ClipboardList size={14} strokeWidth={2.2} />
+              <span>Mesas</span>
+              <span
+                className="tabular px-1.5 py-0.5 rounded-md text-[10px]"
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  background: mesasAbertasCount > 0 ? "rgba(255,255,255,0.22)" : "#E7E5DF",
+                  color: mesasAbertasCount > 0 ? "#FFFFFF" : "#0B0B0F",
+                  minWidth: 18,
+                  textAlign: "center",
+                }}
+              >
+                {mesasAbertasCount}
+              </span>
+            </button>
             <IconBtn aria-label="Histórico" onClick={() => setShowHist(true)}>
               <HistoryIcon size={16} />
             </IconBtn>
