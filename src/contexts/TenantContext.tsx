@@ -52,6 +52,13 @@ const SLUGS_RESERVADOS = new Set([
   "api",
   "_not-found",
   "404",
+  "demo",
+  "demo1",
+  "login",
+  "recuperar-senha",
+  "redefinir-senha",
+  "notas",
+  "m",
 ]);
 
 /**
