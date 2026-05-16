@@ -276,6 +276,81 @@ function Demo1Page() {
           </div>
         </section>
 
+        {/* Simulação em 1 clique */}
+        <section className="mb-8 rounded-2xl bg-[#0B0B0F] p-6 text-[#FBF8F4] shadow-md">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C7F23B]">
+                Atalho de teste
+              </p>
+              <h2 className="mt-1 font-display text-xl font-bold">
+                Gerar pedido completo em 1 clique
+              </h2>
+              <p className="mt-1 text-sm text-[#FBF8F4]/70">
+                Cria pedido na mesa {mesa} com 3 itens aleatórios, percorre
+                novo → preparo → pronto → finalizado, fecha a comanda e
+                registra pagamento em PIX.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={rodarSimulacao}
+              disabled={simLoading}
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-display text-base font-bold text-primary-foreground shadow-sm transition-transform active:scale-[0.97] disabled:opacity-60"
+            >
+              {simLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Zap className="h-5 w-5" />
+              )}
+              {simLoading ? "Simulando…" : "Simular fluxo completo"}
+            </button>
+          </div>
+
+          {simErro && (
+            <p className="mt-4 rounded-xl bg-[#E5304A]/20 px-4 py-3 font-mono text-sm text-[#FBF8F4]">
+              Erro: {simErro}
+            </p>
+          )}
+
+          {simResultado && (
+            <div className="mt-4 rounded-xl bg-[#FBF8F4]/5 p-4">
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#C7F23B]">
+                <Check className="h-4 w-4" />
+                Pedido #{simResultado.numero} simulado · mesa{" "}
+                {simResultado.mesa} · {simResultado.itens} itens · R${" "}
+                {simResultado.total
+                  .toFixed(2)
+                  .replace(".", ",")
+                  .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  to="/$slug/kds"
+                  params={{ slug: SLUG }}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-3 font-display text-sm font-bold text-primary-foreground"
+                >
+                  Ver no KDS <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/$slug/admin/pedidos"
+                  params={{ slug: SLUG }}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FBF8F4]/10 px-3 font-display text-sm font-bold text-[#FBF8F4]"
+                >
+                  Pedidos no admin
+                </Link>
+                <Link
+                  to="/$slug/admin"
+                  params={{ slug: SLUG }}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FBF8F4]/10 px-3 font-display text-sm font-bold text-[#FBF8F4]"
+                >
+                  Dashboard
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
         <div className="mb-8 rounded-2xl bg-surface p-5 shadow-sm">
           <p className="font-display text-sm font-bold text-foreground">
             Login das áreas internas (uma vez só, fica salvo na sessão)
