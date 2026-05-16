@@ -13,15 +13,18 @@ import {
   Zap,
   Check,
   Loader2,
+  RotateCcw,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { simularPedidoCompleto } from "@/lib/demo-seed.functions";
 import {
   getPedidoTimeline,
   type TimelineEvento,
 } from "@/lib/demo-timeline.functions";
+import { reiniciarDemo } from "@/lib/demo-reset.functions";
 
 export const Route = createFileRoute("/demo1")({
   head: () => ({
@@ -151,9 +154,41 @@ function Demo1Page() {
   } | null>(null);
   const [timeline, setTimeline] = useState<TimelineEvento[] | null>(null);
   const [timelineLoading, setTimelineLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
 
+  const navigate = useNavigate();
   const simular = useServerFn(simularPedidoCompleto);
   const carregarTimeline = useServerFn(getPedidoTimeline);
+  const resetar = useServerFn(reiniciarDemo);
+
+  const reiniciar = async () => {
+    if (
+      !confirm(
+        "Limpar todos os pedidos, comandas e pagamentos do tenant demo?",
+      )
+    )
+      return;
+    setResetLoading(true);
+    setResetMsg(null);
+    try {
+      await resetar({ data: undefined });
+      // limpa estado da sessão
+      setSimResultado(null);
+      setSimErro(null);
+      setTimeline(null);
+      setMesa("1");
+      setCopiado(false);
+      setResetMsg("Demo zerada. Pronto para começar.");
+      // volta para /demo1 (sem reload)
+      navigate({ to: "/demo1" });
+      setTimeout(() => setResetMsg(null), 2400);
+    } catch (e) {
+      setResetMsg(e instanceof Error ? e.message : "Falha ao reiniciar");
+    } finally {
+      setResetLoading(false);
+    }
+  };
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
@@ -214,17 +249,39 @@ function Demo1Page() {
   return (
     <main className="min-h-screen bg-canvas px-6 py-12">
       <div className="mx-auto max-w-4xl">
-        <header className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Restaurante demo · mesa {mesa}
-          </p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            Fluxo completo de teste
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-            Cliente abre o cardápio → cozinha vê no KDS → garçom entrega →
-            comanda fechada → pagamento registrado.
-          </p>
+        <header className="mb-8 flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              Restaurante demo · mesa {mesa}
+            </p>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+              Fluxo completo de teste
+            </h1>
+            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+              Cliente abre o cardápio → cozinha vê no KDS → garçom entrega →
+              comanda fechada → pagamento registrado.
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <button
+              type="button"
+              onClick={reiniciar}
+              disabled={resetLoading}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-canvas px-4 font-display text-sm font-bold text-foreground shadow-sm transition-transform active:scale-[0.97] disabled:opacity-60"
+            >
+              {resetLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RotateCcw className="h-4 w-4" />
+              )}
+              {resetLoading ? "Reiniciando…" : "Reiniciar demo"}
+            </button>
+            {resetMsg && (
+              <span className="font-mono text-xs text-muted-foreground">
+                {resetMsg}
+              </span>
+            )}
+          </div>
         </header>
 
         {/* Simulador cliente: mesa + QR + link */}
