@@ -8,7 +8,11 @@ import {
   Utensils,
   Users,
   ArrowRight,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/demo1")({
   head: () => ({
