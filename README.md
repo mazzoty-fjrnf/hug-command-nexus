@@ -66,11 +66,11 @@ Regras:
 
 ## 5. Multi-tenant
 
-- **Resolução de slug** em `TenantContext` por hostname (`burguer.comandanamao.com.br` → `burguer`; `central.*` → painel master sem tenant).
+- **Resolução de slug** em `TenantContext` pelo **primeiro segmento do path** (`/burguer/admin/...` → `burguer`; `/central/...` → painel master sem tenant). Fallback dev via `?tenant=` quando rodando em `/`.
 - **Isolamento**: toda query passa por `tq(tenantId)` (`src/lib/tenant-query.ts`), que injeta `eq('tenant_id', …)` em SELECT/UPDATE/DELETE e `tenant_id` em INSERT.
 - **RLS** no Postgres é o backstop. Funções SECURITY DEFINER `current_tenant_id()` e `current_user_papel()` derivam tudo do JWT (`auth.jwt() ->> 'email'` → `public.usuarios`).
 - **Papéis**: `master | admin | caixa | garcom | cozinha`.
-- **Wildcard DNS** `*.comandanamao.com.br` apontando para o mesmo deploy. Onboarding de tenant é só cadastrar slug no central. Ver `docs/multi-tenant.md`.
+- **Domínio único** `app.comandanamao.com.br` serve todos os tenants — onboarding é só cadastrar slug no central, sem DNS. Ver `docs/multi-tenant.md`.
 
 ## 6. Rotas principais
 
