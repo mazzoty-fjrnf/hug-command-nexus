@@ -29,7 +29,7 @@ export const Route = createFileRoute("/demo1")({
 });
 
 const SLUG = "demo";
-const MESA = "1";
+const MESAS_DISPONIVEIS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
 type Atalho = {
   passo: number;
@@ -43,58 +43,60 @@ type Atalho = {
   publico?: boolean;
 };
 
-const fluxo: Atalho[] = [
-  {
-    passo: 1,
-    titulo: "Cliente · Cardápio da mesa",
-    descricao:
-      "Abre o cardápio da mesa 1 como se tivesse escaneado o QR. Monte o carrinho e envie o pedido.",
-    to: "/$slug/mesa/$numero",
-    params: { slug: SLUG, numero: MESA },
-    icon: QrCode,
-    publico: true,
-  },
-  {
-    passo: 2,
-    titulo: "Cozinha · KDS",
-    descricao:
-      "O pedido cai aqui em tempo real. Marque os itens como prontos por estação.",
-    to: "/$slug/kds",
-    params: { slug: SLUG },
-    icon: ChefHat,
-    papel: "cozinha / admin",
-  },
-  {
-    passo: 3,
-    titulo: "Garçom · Salão",
-    descricao:
-      "Veja chamadas de mesa, leve o pedido pronto e peça a conta pelo app do garçom.",
-    to: "/$slug/garcom",
-    params: { slug: SLUG },
-    icon: ClipboardList,
-    papel: "garçom / admin",
-  },
-  {
-    passo: 4,
-    titulo: "Admin · Pedidos / Comandas",
-    descricao:
-      "Acompanhe o kanban de pedidos, feche a comanda da mesa e veja o histórico.",
-    to: "/$slug/admin/pedidos",
-    params: { slug: SLUG },
-    icon: LayoutDashboard,
-    papel: "admin",
-  },
-  {
-    passo: 5,
-    titulo: "PDV · Caixa",
-    descricao:
-      "Registre o pagamento (dinheiro, PIX, cartão) e finalize a venda.",
-    to: "/$slug/pdv",
-    params: { slug: SLUG },
-    icon: Receipt,
-    papel: "caixa / admin",
-  },
-];
+function buildFluxo(mesa: string): Atalho[] {
+  return [
+    {
+      passo: 1,
+      titulo: `Cliente · Cardápio da mesa ${mesa}`,
+      descricao:
+        "Abre o cardápio como se tivesse escaneado o QR. Monte o carrinho e envie o pedido.",
+      to: "/$slug/mesa/$numero",
+      params: { slug: SLUG, numero: mesa },
+      icon: QrCode,
+      publico: true,
+    },
+    {
+      passo: 2,
+      titulo: "Cozinha · KDS",
+      descricao:
+        "O pedido cai aqui em tempo real. Marque os itens como prontos por estação.",
+      to: "/$slug/kds",
+      params: { slug: SLUG },
+      icon: ChefHat,
+      papel: "cozinha / admin",
+    },
+    {
+      passo: 3,
+      titulo: "Garçom · Salão",
+      descricao:
+        "Veja chamadas de mesa, leve o pedido pronto e peça a conta pelo app do garçom.",
+      to: "/$slug/garcom",
+      params: { slug: SLUG },
+      icon: ClipboardList,
+      papel: "garçom / admin",
+    },
+    {
+      passo: 4,
+      titulo: "Admin · Pedidos / Comandas",
+      descricao:
+        "Acompanhe o kanban de pedidos, feche a comanda da mesa e veja o histórico.",
+      to: "/$slug/admin/pedidos",
+      params: { slug: SLUG },
+      icon: LayoutDashboard,
+      papel: "admin",
+    },
+    {
+      passo: 5,
+      titulo: "PDV · Caixa",
+      descricao:
+        "Registre o pagamento (dinheiro, PIX, cartão) e finalize a venda.",
+      to: "/$slug/pdv",
+      params: { slug: SLUG },
+      icon: Receipt,
+      papel: "caixa / admin",
+    },
+  ];
+}
 
 const extras: Atalho[] = [
   {
@@ -127,40 +129,132 @@ const extras: Atalho[] = [
 ];
 
 function Demo1Page() {
+  const [mesa, setMesa] = useState("1");
+  const [copiado, setCopiado] = useState(false);
+
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "";
+  const urlCliente = `${origin}/${SLUG}/mesa/${mesa}`;
+  const fluxo = useMemo(() => buildFluxo(mesa), [mesa]);
+
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(urlCliente);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 1600);
+    } catch {
+      /* noop */
+    }
+  };
+
   return (
     <main className="min-h-screen bg-canvas px-6 py-12">
       <div className="mx-auto max-w-4xl">
-        <header className="mb-10">
+        <header className="mb-8">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Restaurante demo · mesa {MESA}
+            Restaurante demo · mesa {mesa}
           </p>
           <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
             Fluxo completo de teste
           </h1>
           <p className="mt-3 max-w-2xl text-base text-muted-foreground">
             Cliente abre o cardápio → cozinha vê no KDS → garçom entrega →
-            comanda fechada → pagamento registrado. Siga os passos abaixo na
-            ordem.
+            comanda fechada → pagamento registrado.
           </p>
-
-          <div className="mt-6 rounded-2xl bg-surface p-5 shadow-sm">
-            <p className="font-display text-sm font-bold text-foreground">
-              Login das áreas internas (uma vez só, fica salvo na sessão)
-            </p>
-            <div className="mt-2 grid gap-1 font-mono text-sm text-foreground">
-              <span>
-                e-mail: <strong>admin@default.app</strong>
-              </span>
-              <span>
-                tenant: <strong>demo</strong>
-              </span>
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Use a mesma conta para abrir KDS, garçom, PDV e admin sem precisar
-              relogar entre as etapas.
-            </p>
-          </div>
         </header>
+
+        {/* Simulador cliente: mesa + QR + link */}
+        <section className="mb-8 rounded-2xl bg-surface p-6 shadow-sm">
+          <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
+            <div className="flex flex-col items-center gap-2">
+              <div className="rounded-xl bg-white p-3 shadow-sm">
+                <QRCodeSVG
+                  value={urlCliente}
+                  size={160}
+                  level="M"
+                  marginSize={0}
+                  fgColor="#0B0B0F"
+                />
+              </div>
+              <p className="font-mono text-xs text-muted-foreground">
+                Aponte a câmera do celular
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div>
+                <label className="font-display text-sm font-bold text-foreground">
+                  Mesa de teste
+                </label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {MESAS_DISPONIVEIS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setMesa(n)}
+                      className={`h-11 w-11 rounded-xl font-mono text-sm font-bold transition-all ${
+                        mesa === n
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-canvas text-foreground hover:bg-canvas/70"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="font-display text-sm font-bold text-foreground">
+                  Link do cardápio
+                </p>
+                <div className="mt-2 flex items-center gap-2 rounded-xl bg-canvas px-3 py-2 font-mono text-xs text-foreground">
+                  <span className="truncate">{urlCliente}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Link
+                    to="/$slug/mesa/$numero"
+                    params={{ slug: SLUG, numero: mesa }}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 font-display text-sm font-bold text-primary-foreground shadow-sm transition-transform active:scale-[0.97]"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Abrir cardápio
+                  </Link>
+                  <a
+                    href={urlCliente}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-canvas px-4 font-display text-sm font-bold text-foreground transition-transform active:scale-[0.97]"
+                  >
+                    Nova aba
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copiar}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-canvas px-4 font-display text-sm font-bold text-foreground transition-transform active:scale-[0.97]"
+                  >
+                    <Copy className="h-4 w-4" />
+                    {copiado ? "Copiado" : "Copiar"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="mb-8 rounded-2xl bg-surface p-5 shadow-sm">
+          <p className="font-display text-sm font-bold text-foreground">
+            Login das áreas internas (uma vez só, fica salvo na sessão)
+          </p>
+          <div className="mt-2 grid gap-1 font-mono text-sm text-foreground">
+            <span>
+              e-mail: <strong>admin@default.app</strong>
+            </span>
+            <span>
+              tenant: <strong>demo</strong>
+            </span>
+          </div>
+        </div>
 
         <ol className="space-y-3">
           {fluxo.map((a) => (
