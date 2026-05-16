@@ -846,7 +846,8 @@ function PdvPage() {
           tenantId={sessao.tenantId}
           userId={sessao.userId}
           chavePix={sessao.chavePix}
-          onClose={() => setShowMesas(false)}
+          mesaInicial={mesaPre}
+          onClose={() => { setShowMesas(false); setMesaPre(null); }}
         />
       )}
 
