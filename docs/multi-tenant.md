@@ -2,17 +2,17 @@
 
 Este documento descreve como o Comanda funciona como SaaS multi-tenant em produção.
 
-## 1. Domínio único
+## 1. Domínios
 
-Não usamos wildcard DNS. Todos os tenants são servidos pelo mesmo domínio:
+Cada domínio tem um papel distinto — não há redirect entre eles:
 
 ```
-app.comandanamao.com.br   →   deploy Lovable (Cloudflare Workers)
-comandanamao.com.br       →   site institucional / redirect para app.*
-www.comandanamao.com.br   →   redirect para app.*
+comandanamao.com.br       →   landing page (site institucional / marketing)
+www.comandanamao.com.br   →   landing page
+app.comandanamao.com.br   →   acesso ao sistema (todos os tenants + central)
 ```
 
-O tenant é identificado pelo **primeiro segmento do path**, não pelo subdomínio.
+O sistema multi-tenant roda **somente** em `app.comandanamao.com.br`. O tenant é identificado pelo **primeiro segmento do path**, não pelo subdomínio.
 
 ## 2. Path reservado: central
 
