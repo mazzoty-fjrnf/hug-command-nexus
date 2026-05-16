@@ -6,7 +6,7 @@ PDV multi-tenant para restaurantes brasileiros. Cobre cardápio digital, mesa (Q
 
 ## 1. Visão geral
 
-- **Multi-tenant por subdomínio**: `{slug}.comandanamao.com.br` → restaurante; `central.*` → painel master.
+- **Multi-tenant por path**: cliente acessa `app.comandanamao.com.br/{slug}/...` (ex.: login do admin do restaurante em `app.comandanamao.com.br/{slug}/admin/login`). O painel master fica em `app.comandanamao.com.br/central`.
 - **Canais operacionais**: cardápio público, mesa via QR, app de garçom, PDV balcão, KDS cozinha, delivery.
 - **Fiscal**: integração NFE.io com emissão e webhooks.
 - **Realtime** em todas as telas operacionais (pedidos, comandas, KDS, chamadas de garçom, estoque).
