@@ -18,6 +18,10 @@ import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { simularPedidoCompleto } from "@/lib/demo-seed.functions";
+import {
+  getPedidoTimeline,
+  type TimelineEvento,
+} from "@/lib/demo-timeline.functions";
 
 export const Route = createFileRoute("/demo1")({
   head: () => ({
@@ -139,13 +143,17 @@ function Demo1Page() {
   const [simLoading, setSimLoading] = useState(false);
   const [simErro, setSimErro] = useState<string | null>(null);
   const [simResultado, setSimResultado] = useState<{
+    pedidoId: string;
     numero: number;
     mesa: string;
     total: number;
     itens: number;
   } | null>(null);
+  const [timeline, setTimeline] = useState<TimelineEvento[] | null>(null);
+  const [timelineLoading, setTimelineLoading] = useState(false);
 
   const simular = useServerFn(simularPedidoCompleto);
+  const carregarTimeline = useServerFn(getPedidoTimeline);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
@@ -166,18 +174,40 @@ function Demo1Page() {
     setSimLoading(true);
     setSimErro(null);
     setSimResultado(null);
+    setTimeline(null);
     try {
       const r = await simular({ data: { mesaNumero: mesa } });
       setSimResultado({
+        pedidoId: r.pedidoId,
         numero: r.numero,
         mesa: r.mesa,
         total: r.total,
         itens: r.itens,
       });
+      setTimelineLoading(true);
+      try {
+        const t = await carregarTimeline({ data: { pedidoId: r.pedidoId } });
+        setTimeline(t.eventos);
+      } finally {
+        setTimelineLoading(false);
+      }
     } catch (e) {
       setSimErro(e instanceof Error ? e.message : "Falha na simulação");
     } finally {
       setSimLoading(false);
+    }
+  };
+
+  const recarregarTimeline = async () => {
+    if (!simResultado) return;
+    setTimelineLoading(true);
+    try {
+      const t = await carregarTimeline({
+        data: { pedidoId: simResultado.pedidoId },
+      });
+      setTimeline(t.eventos);
+    } finally {
+      setTimelineLoading(false);
     }
   };
 
@@ -351,6 +381,52 @@ function Demo1Page() {
           )}
         </section>
 
+        {/* Timeline do pedido simulado */}
+        {simResultado && (
+          <section className="mb-8 rounded-2xl bg-surface p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Relatório · pedido #{simResultado.numero}
+                </p>
+                <h2 className="mt-1 font-display text-xl font-bold text-foreground">
+                  Linha do tempo do pedido
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Cada etapa registrada com horário, do envio ao pagamento.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={recarregarTimeline}
+                disabled={timelineLoading}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3 font-display text-sm font-bold text-foreground transition-transform active:scale-[0.97] disabled:opacity-60"
+              >
+                {timelineLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : null}
+                Atualizar
+              </button>
+            </div>
+
+            {timeline && timeline.length > 0 ? (
+              <ol className="mt-6 space-y-0">
+                {timeline.map((ev, i) => (
+                  <TimelineLinha
+                    key={ev.chave}
+                    ev={ev}
+                    ultimo={i === timeline.length - 1}
+                  />
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-6 font-mono text-sm text-muted-foreground">
+                {timelineLoading ? "Carregando eventos…" : "Sem eventos ainda."}
+              </p>
+            )}
+          </section>
+        )}
+
         <div className="mb-8 rounded-2xl bg-surface p-5 shadow-sm">
           <p className="font-display text-sm font-bold text-foreground">
             Login das áreas internas (uma vez só, fica salvo na sessão)
@@ -429,5 +505,48 @@ function AtalhoCard({ atalho, compact }: { atalho: Atalho; compact?: boolean }) 
       </div>
       <ArrowRight className="mt-2 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
     </Link>
+  );
+}
+
+function TimelineLinha({
+  ev,
+  ultimo,
+}: {
+  ev: TimelineEvento;
+  ultimo: boolean;
+}) {
+  const d = new Date(ev.ts);
+  const hora = d.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const data = d.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+  });
+  return (
+    <li className="relative flex gap-4 pb-6 last:pb-0">
+      {!ultimo && (
+        <span
+          aria-hidden
+          className="absolute left-[11px] top-6 h-full w-px bg-canvas"
+        />
+      )}
+      <span className="relative z-10 mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary">
+        <Check className="h-3.5 w-3.5 text-primary-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="font-display text-base font-bold text-foreground">
+            {ev.rotulo}
+          </h3>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {data} · {hora}
+          </span>
+        </div>
+        <p className="mt-0.5 text-sm text-muted-foreground">{ev.descricao}</p>
+      </div>
+    </li>
   );
 }

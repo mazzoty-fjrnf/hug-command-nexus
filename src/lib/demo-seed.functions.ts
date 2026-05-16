@@ -120,13 +120,47 @@ export const simularPedidoCompleto = createServerFn({ method: "POST" })
     );
     if (iErr) throw new Error(iErr.message);
 
-    // 7. Avança status: novo → preparo → pronto → finalizado
+    // 7. Avança status com timestamps espaçados para timeline realista
+    const t0 = Date.now();
+    const offsets: Record<string, number> = {
+      novo: 0,
+      preparo: 30_000,      // +30s
+      pronto: 8 * 60_000,   // +8min
+      finalizado: 12 * 60_000, // +12min
+      fechada: 13 * 60_000, // +13min
+      pago: 14 * 60_000,    // +14min
+    };
+    const ts = (k: keyof typeof offsets) =>
+      new Date(t0 - offsets.pago + offsets[k]).toISOString();
+    // ⇒ "pago" cai em agora; etapas anteriores são deslocadas para o passado
+
+    // Registra a transição inicial "novo"
+    await supabaseAdmin.from("historico_status_pedido").insert({
+      tenant_id: tenant.id,
+      pedido_id: pedido.id,
+      status_anterior: null,
+      status_novo: "novo",
+      criado_em: ts("novo"),
+    });
+
     for (const status of ["preparo", "pronto", "finalizado"] as const) {
       const { error } = await supabaseAdmin
         .from("pedidos")
-        .update({ status })
+        .update({ status, atualizado_em: ts(status) })
         .eq("id", pedido.id);
       if (error) throw new Error(error.message);
+      await supabaseAdmin.from("historico_status_pedido").insert({
+        tenant_id: tenant.id,
+        pedido_id: pedido.id,
+        status_anterior:
+          status === "preparo"
+            ? "novo"
+            : status === "pronto"
+              ? "preparo"
+              : "pronto",
+        status_novo: status,
+        criado_em: ts(status),
+      });
     }
 
     // 8. Fecha comanda
@@ -134,7 +168,7 @@ export const simularPedidoCompleto = createServerFn({ method: "POST" })
       .from("comandas_mesa")
       .update({
         status: "fechada",
-        fechada_em: new Date().toISOString(),
+        fechada_em: ts("fechada"),
         total,
       })
       .eq("id", comandaId);
@@ -148,6 +182,7 @@ export const simularPedidoCompleto = createServerFn({ method: "POST" })
       forma: "pix",
       valor: total,
       status: "pago",
+      criado_em: ts("pago"),
     });
     if (pagErr) throw new Error(pagErr.message);
 
