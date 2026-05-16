@@ -1545,6 +1545,14 @@ function MesasAbertasDrawer({
     setPedidos((data as PedidoComanda[]) ?? []);
   };
 
+  // Auto-seleciona a mesa quando vier de "Cobrar / fechar mesa N"
+  useEffect(() => {
+    if (!mesaInicial || mesas.length === 0 || selecionada) return;
+    const alvo = mesas.find((m) => String(m.mesa_numero).trim() === mesaInicial.trim());
+    if (alvo) abrirDetalhe(alvo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mesaInicial, mesas]);
+
   const cobrar = async (resumo: string, pags: Pagamento[]) => {
     if (!selecionada) return;
     try {
