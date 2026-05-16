@@ -1,0 +1,1 @@
+UPDATE public.tenants SET ativo = true WHERE slug = 'restaurante-teste';

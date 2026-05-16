@@ -1,0 +1,2 @@
+revoke execute on function public.registrar_movimentacao(uuid, public.tipo_movimentacao, numeric, text) from public, anon;
+grant execute on function public.registrar_movimentacao(uuid, public.tipo_movimentacao, numeric, text) to authenticated;

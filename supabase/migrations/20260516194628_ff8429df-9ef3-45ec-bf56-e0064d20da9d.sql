@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.get_pix_recebedor_publico(uuid);

@@ -1,0 +1,20 @@
+{
+  "$schema": "./manifest.schema.json",
+  "description": "Lista canônica de SVGs obrigatórios em public/brand. Consumida por scripts/check-brand-assets.mjs no CI — qualquer arquivo desta lista que esteja ausente, vazio ou com conteúdo não-SVG faz o build falhar.",
+  "assets": [
+    "horizontal-color-dark.svg",
+    "horizontal-color-light.svg",
+    "horizontal-color-transparent.svg",
+    "horizontal-mono-black.svg",
+    "horizontal-mono-white.svg",
+    "lockup-color-transparent.svg",
+    "lockup-mono-black-transparent.svg",
+    "lockup-mono-white-transparent.svg",
+    "mark-color.svg",
+    "mark-color-transparent.svg",
+    "mark-mono-black.svg",
+    "mark-mono-black-transparent.svg",
+    "mark-mono-white-bg.svg",
+    "mark-mono-white-transparent.svg"
+  ]
+}
