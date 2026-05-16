@@ -507,3 +507,46 @@ function AtalhoCard({ atalho, compact }: { atalho: Atalho; compact?: boolean }) 
     </Link>
   );
 }
+
+function TimelineLinha({
+  ev,
+  ultimo,
+}: {
+  ev: TimelineEvento;
+  ultimo: boolean;
+}) {
+  const d = new Date(ev.ts);
+  const hora = d.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const data = d.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+  });
+  return (
+    <li className="relative flex gap-4 pb-6 last:pb-0">
+      {!ultimo && (
+        <span
+          aria-hidden
+          className="absolute left-[11px] top-6 h-full w-px bg-canvas"
+        />
+      )}
+      <span className="relative z-10 mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary">
+        <Check className="h-3.5 w-3.5 text-primary-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="font-display text-base font-bold text-foreground">
+            {ev.rotulo}
+          </h3>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {data} · {hora}
+          </span>
+        </div>
+        <p className="mt-0.5 text-sm text-muted-foreground">{ev.descricao}</p>
+      </div>
+    </li>
+  );
+}
