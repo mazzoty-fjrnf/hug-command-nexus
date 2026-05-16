@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 80" fill="none">
+  <rect width="460" height="80" fill="#0B0B0F"></rect>
+  <text x="0" y="56" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="48" letter-spacing="-1.8" fill="#FBF8F4">Comanda<tspan fill="#FF8C53">NaMão</tspan></text>
+  <circle cx="448" cy="58" r="7" fill="#C7F23B"></circle>
+</svg>

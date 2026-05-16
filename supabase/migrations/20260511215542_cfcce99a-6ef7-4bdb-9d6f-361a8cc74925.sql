@@ -1,0 +1,1 @@
+GRANT SELECT (chave_pix) ON public.configuracoes TO anon;

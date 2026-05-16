@@ -1,0 +1,39 @@
+MELHORIAS PARA APP GARÇOM
+=========================
+Backlog completo gerado a partir da revisão do src/routes/garcom.tsx.
+Marcação: [x] = entregue no pacote atual · [ ] = backlog.
+
+CRÍTICOS (bugs / operacional)
+-----------------------------
+[x] 1. Layout de mesas hardcoded → ler de mesas_config + CRUD em /admin/mesas/layout
+[x] 2. Comanda existente não é carregada → bloco "Comanda atual" com itens já enviados
+[x] 3. Numeração com race condition → RPC atômica proximo_numero_pedido
+[x] 4. Pessoas (couvert) → coluna dedicada em comandas_mesa.pessoas e pedidos.pessoas
+[x] 5. Sem ação de pedir conta / fechar mesa → botões dedicados na comanda
+
+ALTA (UX no salão)
+------------------
+[x] 6. Busca de produto (debounce, sem acento)
+[x] 7. Observações por item (vai pra itens_pedido.observacao)
+[ ] 8. Indicador visual por status do pedido (novo, preparo, pronto) na grade
+[ ] 9. Transferir mesa / juntar mesas
+[ ] 10. Dividir conta (por pessoa ou por item)
+[x] 11. Resumo do pedido antes de enviar (Sheet de confirmação)
+
+MÉDIA (qualidade)
+-----------------
+[ ] 12. Modal de pessoas SÓ na abertura (substituído por item 13 abaixo)
+[x] 13. Pessoas pedidas na abertura via dialog dedicado (não pelos +/- do header)
+[ ] 14. Alertas de timeout (mesa aberta há muito tempo, pedido parado em preparo)
+[ ] 15. Sticky horizontal scroll nas chips de área/categoria
+[ ] 16. Imagens de produto na grade (usar produtos.imagem_url)
+[x] 17. Estados vazio e loading (skeletons + EmptyState)
+[ ] 18. Acessibilidade plena (aria-live, foco gerenciado, roles)
+
+TÉCNICO / CÓDIGO
+----------------
+[x] 19. Quebrar garcom.tsx (600+ linhas) em componentes em src/components/garcom/
+[ ] 20. Reutilizar useCarrinho compartilhado entre garçom, PDV e cardápio público
+       (cart.ts hoje é específico do cardápio com localStorage; carece de refactor)
+[ ] 21. SSR-safe random UUID (crypto.randomUUID quebra fora do browser)
+[ ] 22. Trocar hex inline por design tokens em src/styles.css

@@ -9,38 +9,443 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CentralIndexRouteImport } from './routes/central.index'
+import { Route as SlugIndexRouteImport } from './routes/$slug.index'
+import { Route as NotasNotaIdRouteImport } from './routes/notas.$notaId'
+import { Route as MTokenRouteImport } from './routes/m.$token'
+import { Route as ComprovantePedidoIdRouteImport } from './routes/comprovante.$pedidoId'
+import { Route as CentralLoginRouteImport } from './routes/central.login'
+import { Route as AcompanharPedidoIdRouteImport } from './routes/acompanhar.$pedidoId'
+import { Route as SlugPdvRouteImport } from './routes/$slug.pdv'
+import { Route as SlugKdsRouteImport } from './routes/$slug.kds'
+import { Route as SlugGarcomRouteImport } from './routes/$slug.garcom'
+import { Route as SlugDeliveryRouteImport } from './routes/$slug.delivery'
+import { Route as SlugAdminRouteImport } from './routes/$slug.admin'
+import { Route as SlugAdminIndexRouteImport } from './routes/$slug.admin.index'
+import { Route as ApiPublicFiscalWebhookRouteImport } from './routes/api/public/fiscal-webhook'
+import { Route as SlugMesaNumeroRouteImport } from './routes/$slug.mesa.$numero'
+import { Route as SlugAdminRelatoriosRouteImport } from './routes/$slug.admin.relatorios'
+import { Route as SlugAdminPedidosRouteImport } from './routes/$slug.admin.pedidos'
+import { Route as SlugAdminMesasRouteImport } from './routes/$slug.admin.mesas'
+import { Route as SlugAdminLoginRouteImport } from './routes/$slug.admin.login'
+import { Route as SlugAdminEstoqueRouteImport } from './routes/$slug.admin.estoque'
+import { Route as SlugAdminEquipeRouteImport } from './routes/$slug.admin.equipe'
+import { Route as SlugAdminCardapioRouteImport } from './routes/$slug.admin.cardapio'
+import { Route as SlugAdminAjustesRouteImport } from './routes/$slug.admin.ajustes'
+import { Route as SlugAdminEstoqueChecklistRouteImport } from './routes/$slug.admin.estoque.checklist'
 
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarSenhaRoute = RecuperarSenhaRouteImport.update({
+  id: '/recuperar-senha',
+  path: '/recuperar-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CentralIndexRoute = CentralIndexRouteImport.update({
+  id: '/central/',
+  path: '/central/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugIndexRoute = SlugIndexRouteImport.update({
+  id: '/$slug/',
+  path: '/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotasNotaIdRoute = NotasNotaIdRouteImport.update({
+  id: '/notas/$notaId',
+  path: '/notas/$notaId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MTokenRoute = MTokenRouteImport.update({
+  id: '/m/$token',
+  path: '/m/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComprovantePedidoIdRoute = ComprovantePedidoIdRouteImport.update({
+  id: '/comprovante/$pedidoId',
+  path: '/comprovante/$pedidoId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentralLoginRoute = CentralLoginRouteImport.update({
+  id: '/central/login',
+  path: '/central/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcompanharPedidoIdRoute = AcompanharPedidoIdRouteImport.update({
+  id: '/acompanhar/$pedidoId',
+  path: '/acompanhar/$pedidoId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugPdvRoute = SlugPdvRouteImport.update({
+  id: '/$slug/pdv',
+  path: '/$slug/pdv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugKdsRoute = SlugKdsRouteImport.update({
+  id: '/$slug/kds',
+  path: '/$slug/kds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugGarcomRoute = SlugGarcomRouteImport.update({
+  id: '/$slug/garcom',
+  path: '/$slug/garcom',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugDeliveryRoute = SlugDeliveryRouteImport.update({
+  id: '/$slug/delivery',
+  path: '/$slug/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugAdminRoute = SlugAdminRouteImport.update({
+  id: '/$slug/admin',
+  path: '/$slug/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugAdminIndexRoute = SlugAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const ApiPublicFiscalWebhookRoute = ApiPublicFiscalWebhookRouteImport.update({
+  id: '/api/public/fiscal-webhook',
+  path: '/api/public/fiscal-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugMesaNumeroRoute = SlugMesaNumeroRouteImport.update({
+  id: '/$slug/mesa/$numero',
+  path: '/$slug/mesa/$numero',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugAdminRelatoriosRoute = SlugAdminRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminPedidosRoute = SlugAdminPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminMesasRoute = SlugAdminMesasRouteImport.update({
+  id: '/mesas',
+  path: '/mesas',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminLoginRoute = SlugAdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminEstoqueRoute = SlugAdminEstoqueRouteImport.update({
+  id: '/estoque',
+  path: '/estoque',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminEquipeRoute = SlugAdminEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminCardapioRoute = SlugAdminCardapioRouteImport.update({
+  id: '/cardapio',
+  path: '/cardapio',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminAjustesRoute = SlugAdminAjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
+const SlugAdminEstoqueChecklistRoute =
+  SlugAdminEstoqueChecklistRouteImport.update({
+    id: '/checklist',
+    path: '/checklist',
+    getParentRoute: () => SlugAdminEstoqueRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/$slug/admin': typeof SlugAdminRouteWithChildren
+  '/$slug/delivery': typeof SlugDeliveryRoute
+  '/$slug/garcom': typeof SlugGarcomRoute
+  '/$slug/kds': typeof SlugKdsRoute
+  '/$slug/pdv': typeof SlugPdvRoute
+  '/acompanhar/$pedidoId': typeof AcompanharPedidoIdRoute
+  '/central/login': typeof CentralLoginRoute
+  '/comprovante/$pedidoId': typeof ComprovantePedidoIdRoute
+  '/m/$token': typeof MTokenRoute
+  '/notas/$notaId': typeof NotasNotaIdRoute
+  '/$slug/': typeof SlugIndexRoute
+  '/central/': typeof CentralIndexRoute
+  '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
+  '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
+  '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
+  '/$slug/admin/login': typeof SlugAdminLoginRoute
+  '/$slug/admin/mesas': typeof SlugAdminMesasRoute
+  '/$slug/admin/pedidos': typeof SlugAdminPedidosRoute
+  '/$slug/admin/relatorios': typeof SlugAdminRelatoriosRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/api/public/fiscal-webhook': typeof ApiPublicFiscalWebhookRoute
+  '/$slug/admin/': typeof SlugAdminIndexRoute
+  '/$slug/admin/estoque/checklist': typeof SlugAdminEstoqueChecklistRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/$slug/delivery': typeof SlugDeliveryRoute
+  '/$slug/garcom': typeof SlugGarcomRoute
+  '/$slug/kds': typeof SlugKdsRoute
+  '/$slug/pdv': typeof SlugPdvRoute
+  '/acompanhar/$pedidoId': typeof AcompanharPedidoIdRoute
+  '/central/login': typeof CentralLoginRoute
+  '/comprovante/$pedidoId': typeof ComprovantePedidoIdRoute
+  '/m/$token': typeof MTokenRoute
+  '/notas/$notaId': typeof NotasNotaIdRoute
+  '/$slug': typeof SlugIndexRoute
+  '/central': typeof CentralIndexRoute
+  '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
+  '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
+  '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
+  '/$slug/admin/login': typeof SlugAdminLoginRoute
+  '/$slug/admin/mesas': typeof SlugAdminMesasRoute
+  '/$slug/admin/pedidos': typeof SlugAdminPedidosRoute
+  '/$slug/admin/relatorios': typeof SlugAdminRelatoriosRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/api/public/fiscal-webhook': typeof ApiPublicFiscalWebhookRoute
+  '/$slug/admin': typeof SlugAdminIndexRoute
+  '/$slug/admin/estoque/checklist': typeof SlugAdminEstoqueChecklistRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/$slug/admin': typeof SlugAdminRouteWithChildren
+  '/$slug/delivery': typeof SlugDeliveryRoute
+  '/$slug/garcom': typeof SlugGarcomRoute
+  '/$slug/kds': typeof SlugKdsRoute
+  '/$slug/pdv': typeof SlugPdvRoute
+  '/acompanhar/$pedidoId': typeof AcompanharPedidoIdRoute
+  '/central/login': typeof CentralLoginRoute
+  '/comprovante/$pedidoId': typeof ComprovantePedidoIdRoute
+  '/m/$token': typeof MTokenRoute
+  '/notas/$notaId': typeof NotasNotaIdRoute
+  '/$slug/': typeof SlugIndexRoute
+  '/central/': typeof CentralIndexRoute
+  '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
+  '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
+  '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
+  '/$slug/admin/login': typeof SlugAdminLoginRoute
+  '/$slug/admin/mesas': typeof SlugAdminMesasRoute
+  '/$slug/admin/pedidos': typeof SlugAdminPedidosRoute
+  '/$slug/admin/relatorios': typeof SlugAdminRelatoriosRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/api/public/fiscal-webhook': typeof ApiPublicFiscalWebhookRoute
+  '/$slug/admin/': typeof SlugAdminIndexRoute
+  '/$slug/admin/estoque/checklist': typeof SlugAdminEstoqueChecklistRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/demo'
+    | '/entrar'
+    | '/login'
+    | '/recuperar-senha'
+    | '/redefinir-senha'
+    | '/$slug/admin'
+    | '/$slug/delivery'
+    | '/$slug/garcom'
+    | '/$slug/kds'
+    | '/$slug/pdv'
+    | '/acompanhar/$pedidoId'
+    | '/central/login'
+    | '/comprovante/$pedidoId'
+    | '/m/$token'
+    | '/notas/$notaId'
+    | '/$slug/'
+    | '/central/'
+    | '/$slug/admin/ajustes'
+    | '/$slug/admin/cardapio'
+    | '/$slug/admin/equipe'
+    | '/$slug/admin/estoque'
+    | '/$slug/admin/login'
+    | '/$slug/admin/mesas'
+    | '/$slug/admin/pedidos'
+    | '/$slug/admin/relatorios'
+    | '/$slug/mesa/$numero'
+    | '/api/public/fiscal-webhook'
+    | '/$slug/admin/'
+    | '/$slug/admin/estoque/checklist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/demo'
+    | '/entrar'
+    | '/login'
+    | '/recuperar-senha'
+    | '/redefinir-senha'
+    | '/$slug/delivery'
+    | '/$slug/garcom'
+    | '/$slug/kds'
+    | '/$slug/pdv'
+    | '/acompanhar/$pedidoId'
+    | '/central/login'
+    | '/comprovante/$pedidoId'
+    | '/m/$token'
+    | '/notas/$notaId'
+    | '/$slug'
+    | '/central'
+    | '/$slug/admin/ajustes'
+    | '/$slug/admin/cardapio'
+    | '/$slug/admin/equipe'
+    | '/$slug/admin/estoque'
+    | '/$slug/admin/login'
+    | '/$slug/admin/mesas'
+    | '/$slug/admin/pedidos'
+    | '/$slug/admin/relatorios'
+    | '/$slug/mesa/$numero'
+    | '/api/public/fiscal-webhook'
+    | '/$slug/admin'
+    | '/$slug/admin/estoque/checklist'
+  id:
+    | '__root__'
+    | '/'
+    | '/demo'
+    | '/entrar'
+    | '/login'
+    | '/recuperar-senha'
+    | '/redefinir-senha'
+    | '/$slug/admin'
+    | '/$slug/delivery'
+    | '/$slug/garcom'
+    | '/$slug/kds'
+    | '/$slug/pdv'
+    | '/acompanhar/$pedidoId'
+    | '/central/login'
+    | '/comprovante/$pedidoId'
+    | '/m/$token'
+    | '/notas/$notaId'
+    | '/$slug/'
+    | '/central/'
+    | '/$slug/admin/ajustes'
+    | '/$slug/admin/cardapio'
+    | '/$slug/admin/equipe'
+    | '/$slug/admin/estoque'
+    | '/$slug/admin/login'
+    | '/$slug/admin/mesas'
+    | '/$slug/admin/pedidos'
+    | '/$slug/admin/relatorios'
+    | '/$slug/mesa/$numero'
+    | '/api/public/fiscal-webhook'
+    | '/$slug/admin/'
+    | '/$slug/admin/estoque/checklist'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DemoRoute: typeof DemoRoute
+  EntrarRoute: typeof EntrarRoute
+  LoginRoute: typeof LoginRoute
+  RecuperarSenhaRoute: typeof RecuperarSenhaRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  SlugAdminRoute: typeof SlugAdminRouteWithChildren
+  SlugDeliveryRoute: typeof SlugDeliveryRoute
+  SlugGarcomRoute: typeof SlugGarcomRoute
+  SlugKdsRoute: typeof SlugKdsRoute
+  SlugPdvRoute: typeof SlugPdvRoute
+  AcompanharPedidoIdRoute: typeof AcompanharPedidoIdRoute
+  CentralLoginRoute: typeof CentralLoginRoute
+  ComprovantePedidoIdRoute: typeof ComprovantePedidoIdRoute
+  MTokenRoute: typeof MTokenRoute
+  NotasNotaIdRoute: typeof NotasNotaIdRoute
+  SlugIndexRoute: typeof SlugIndexRoute
+  CentralIndexRoute: typeof CentralIndexRoute
+  SlugMesaNumeroRoute: typeof SlugMesaNumeroRoute
+  ApiPublicFiscalWebhookRoute: typeof ApiPublicFiscalWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar-senha': {
+      id: '/recuperar-senha'
+      path: '/recuperar-senha'
+      fullPath: '/recuperar-senha'
+      preLoaderRoute: typeof RecuperarSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +453,238 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/central/': {
+      id: '/central/'
+      path: '/central'
+      fullPath: '/central/'
+      preLoaderRoute: typeof CentralIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/': {
+      id: '/$slug/'
+      path: '/$slug'
+      fullPath: '/$slug/'
+      preLoaderRoute: typeof SlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notas/$notaId': {
+      id: '/notas/$notaId'
+      path: '/notas/$notaId'
+      fullPath: '/notas/$notaId'
+      preLoaderRoute: typeof NotasNotaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/m/$token': {
+      id: '/m/$token'
+      path: '/m/$token'
+      fullPath: '/m/$token'
+      preLoaderRoute: typeof MTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comprovante/$pedidoId': {
+      id: '/comprovante/$pedidoId'
+      path: '/comprovante/$pedidoId'
+      fullPath: '/comprovante/$pedidoId'
+      preLoaderRoute: typeof ComprovantePedidoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/central/login': {
+      id: '/central/login'
+      path: '/central/login'
+      fullPath: '/central/login'
+      preLoaderRoute: typeof CentralLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acompanhar/$pedidoId': {
+      id: '/acompanhar/$pedidoId'
+      path: '/acompanhar/$pedidoId'
+      fullPath: '/acompanhar/$pedidoId'
+      preLoaderRoute: typeof AcompanharPedidoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/pdv': {
+      id: '/$slug/pdv'
+      path: '/$slug/pdv'
+      fullPath: '/$slug/pdv'
+      preLoaderRoute: typeof SlugPdvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/kds': {
+      id: '/$slug/kds'
+      path: '/$slug/kds'
+      fullPath: '/$slug/kds'
+      preLoaderRoute: typeof SlugKdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/garcom': {
+      id: '/$slug/garcom'
+      path: '/$slug/garcom'
+      fullPath: '/$slug/garcom'
+      preLoaderRoute: typeof SlugGarcomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/delivery': {
+      id: '/$slug/delivery'
+      path: '/$slug/delivery'
+      fullPath: '/$slug/delivery'
+      preLoaderRoute: typeof SlugDeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/admin': {
+      id: '/$slug/admin'
+      path: '/$slug/admin'
+      fullPath: '/$slug/admin'
+      preLoaderRoute: typeof SlugAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/admin/': {
+      id: '/$slug/admin/'
+      path: '/'
+      fullPath: '/$slug/admin/'
+      preLoaderRoute: typeof SlugAdminIndexRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/api/public/fiscal-webhook': {
+      id: '/api/public/fiscal-webhook'
+      path: '/api/public/fiscal-webhook'
+      fullPath: '/api/public/fiscal-webhook'
+      preLoaderRoute: typeof ApiPublicFiscalWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/mesa/$numero': {
+      id: '/$slug/mesa/$numero'
+      path: '/$slug/mesa/$numero'
+      fullPath: '/$slug/mesa/$numero'
+      preLoaderRoute: typeof SlugMesaNumeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/admin/relatorios': {
+      id: '/$slug/admin/relatorios'
+      path: '/relatorios'
+      fullPath: '/$slug/admin/relatorios'
+      preLoaderRoute: typeof SlugAdminRelatoriosRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/pedidos': {
+      id: '/$slug/admin/pedidos'
+      path: '/pedidos'
+      fullPath: '/$slug/admin/pedidos'
+      preLoaderRoute: typeof SlugAdminPedidosRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/mesas': {
+      id: '/$slug/admin/mesas'
+      path: '/mesas'
+      fullPath: '/$slug/admin/mesas'
+      preLoaderRoute: typeof SlugAdminMesasRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/login': {
+      id: '/$slug/admin/login'
+      path: '/login'
+      fullPath: '/$slug/admin/login'
+      preLoaderRoute: typeof SlugAdminLoginRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/estoque': {
+      id: '/$slug/admin/estoque'
+      path: '/estoque'
+      fullPath: '/$slug/admin/estoque'
+      preLoaderRoute: typeof SlugAdminEstoqueRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/equipe': {
+      id: '/$slug/admin/equipe'
+      path: '/equipe'
+      fullPath: '/$slug/admin/equipe'
+      preLoaderRoute: typeof SlugAdminEquipeRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/cardapio': {
+      id: '/$slug/admin/cardapio'
+      path: '/cardapio'
+      fullPath: '/$slug/admin/cardapio'
+      preLoaderRoute: typeof SlugAdminCardapioRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/ajustes': {
+      id: '/$slug/admin/ajustes'
+      path: '/ajustes'
+      fullPath: '/$slug/admin/ajustes'
+      preLoaderRoute: typeof SlugAdminAjustesRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
+    '/$slug/admin/estoque/checklist': {
+      id: '/$slug/admin/estoque/checklist'
+      path: '/checklist'
+      fullPath: '/$slug/admin/estoque/checklist'
+      preLoaderRoute: typeof SlugAdminEstoqueChecklistRouteImport
+      parentRoute: typeof SlugAdminEstoqueRoute
+    }
   }
 }
 
+interface SlugAdminEstoqueRouteChildren {
+  SlugAdminEstoqueChecklistRoute: typeof SlugAdminEstoqueChecklistRoute
+}
+
+const SlugAdminEstoqueRouteChildren: SlugAdminEstoqueRouteChildren = {
+  SlugAdminEstoqueChecklistRoute: SlugAdminEstoqueChecklistRoute,
+}
+
+const SlugAdminEstoqueRouteWithChildren =
+  SlugAdminEstoqueRoute._addFileChildren(SlugAdminEstoqueRouteChildren)
+
+interface SlugAdminRouteChildren {
+  SlugAdminAjustesRoute: typeof SlugAdminAjustesRoute
+  SlugAdminCardapioRoute: typeof SlugAdminCardapioRoute
+  SlugAdminEquipeRoute: typeof SlugAdminEquipeRoute
+  SlugAdminEstoqueRoute: typeof SlugAdminEstoqueRouteWithChildren
+  SlugAdminLoginRoute: typeof SlugAdminLoginRoute
+  SlugAdminMesasRoute: typeof SlugAdminMesasRoute
+  SlugAdminPedidosRoute: typeof SlugAdminPedidosRoute
+  SlugAdminRelatoriosRoute: typeof SlugAdminRelatoriosRoute
+  SlugAdminIndexRoute: typeof SlugAdminIndexRoute
+}
+
+const SlugAdminRouteChildren: SlugAdminRouteChildren = {
+  SlugAdminAjustesRoute: SlugAdminAjustesRoute,
+  SlugAdminCardapioRoute: SlugAdminCardapioRoute,
+  SlugAdminEquipeRoute: SlugAdminEquipeRoute,
+  SlugAdminEstoqueRoute: SlugAdminEstoqueRouteWithChildren,
+  SlugAdminLoginRoute: SlugAdminLoginRoute,
+  SlugAdminMesasRoute: SlugAdminMesasRoute,
+  SlugAdminPedidosRoute: SlugAdminPedidosRoute,
+  SlugAdminRelatoriosRoute: SlugAdminRelatoriosRoute,
+  SlugAdminIndexRoute: SlugAdminIndexRoute,
+}
+
+const SlugAdminRouteWithChildren = SlugAdminRoute._addFileChildren(
+  SlugAdminRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DemoRoute: DemoRoute,
+  EntrarRoute: EntrarRoute,
+  LoginRoute: LoginRoute,
+  RecuperarSenhaRoute: RecuperarSenhaRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
+  SlugAdminRoute: SlugAdminRouteWithChildren,
+  SlugDeliveryRoute: SlugDeliveryRoute,
+  SlugGarcomRoute: SlugGarcomRoute,
+  SlugKdsRoute: SlugKdsRoute,
+  SlugPdvRoute: SlugPdvRoute,
+  AcompanharPedidoIdRoute: AcompanharPedidoIdRoute,
+  CentralLoginRoute: CentralLoginRoute,
+  ComprovantePedidoIdRoute: ComprovantePedidoIdRoute,
+  MTokenRoute: MTokenRoute,
+  NotasNotaIdRoute: NotasNotaIdRoute,
+  SlugIndexRoute: SlugIndexRoute,
+  CentralIndexRoute: CentralIndexRoute,
+  SlugMesaNumeroRoute: SlugMesaNumeroRoute,
+  ApiPublicFiscalWebhookRoute: ApiPublicFiscalWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

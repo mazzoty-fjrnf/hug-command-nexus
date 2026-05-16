@@ -4,16 +4,21 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { TenantProvider } from "@/contexts/TenantContext";
+import { TenantGate } from "@/components/TenantGate";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
+        <img src="/brand/lockup-color-transparent.svg" alt="ComandaNaMão" className="h-20 w-auto mx-auto mb-6" />
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -39,6 +44,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
+        <img src="/brand/lockup-color-transparent.svg" alt="ComandaNaMão" className="h-16 w-auto mx-auto mb-6" />
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
@@ -72,19 +78,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Comandanamao" },
+      { name: "description", content: "A foundation for a multi-tenant restaurant management system with Supabase and React." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Comandanamao" },
+      { property: "og:description", content: "A foundation for a multi-tenant restaurant management system with Supabase and React." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Comandanamao" },
+      { name: "twitter:description", content: "A foundation for a multi-tenant restaurant management system with Supabase and React." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/85f38474-b4ab-4386-8f1e-cee6f91776bb/id-preview-a91f8387--c0b594a0-4fce-4b27-9dd0-31b270b6cbe9.lovable.app-1778648539461.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/85f38474-b4ab-4386-8f1e-cee6f91776bb/id-preview-a91f8387--c0b594a0-4fce-4b27-9dd0-31b270b6cbe9.lovable.app-1778648539461.png" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/brand/mark-color.svg" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),
@@ -110,10 +124,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const location = useLocation();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <TenantProvider>
+        <TenantGate>
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
+        </TenantGate>
+        <Toaster position="top-right" />
+      </TenantProvider>
     </QueryClientProvider>
   );
 }
