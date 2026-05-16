@@ -159,7 +159,7 @@ function KDSPage() {
     return () => clearInterval(t);
   }, []);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     if (!tenantId) return;
     const { data: peds } = await supabase
       .from("pedidos")
@@ -231,12 +231,11 @@ function KDSPage() {
       .in("status", ["pronto", "finalizado"])
       .gte("criado_em", inicio.toISOString());
     setProntosHoje(count ?? 0);
-  };
+  }, [tenantId, estacoes]);
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenantId, estacoes]);
+  }, [load]);
 
   useEffect(() => {
     if (!tenantId) return;
@@ -256,8 +255,7 @@ function KDSPage() {
     return () => {
       supabase.removeChannel(ch);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenantId]);
+  }, [tenantId, load]);
 
   const itensPorPedido = useMemo(() => {
     const m: Record<string, ItemRow[]> = {};
