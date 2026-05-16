@@ -381,6 +381,52 @@ function Demo1Page() {
           )}
         </section>
 
+        {/* Timeline do pedido simulado */}
+        {simResultado && (
+          <section className="mb-8 rounded-2xl bg-surface p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Relatório · pedido #{simResultado.numero}
+                </p>
+                <h2 className="mt-1 font-display text-xl font-bold text-foreground">
+                  Linha do tempo do pedido
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Cada etapa registrada com horário, do envio ao pagamento.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={recarregarTimeline}
+                disabled={timelineLoading}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3 font-display text-sm font-bold text-foreground transition-transform active:scale-[0.97] disabled:opacity-60"
+              >
+                {timelineLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : null}
+                Atualizar
+              </button>
+            </div>
+
+            {timeline && timeline.length > 0 ? (
+              <ol className="mt-6 space-y-0">
+                {timeline.map((ev, i) => (
+                  <TimelineLinha
+                    key={ev.chave}
+                    ev={ev}
+                    ultimo={i === timeline.length - 1}
+                  />
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-6 font-mono text-sm text-muted-foreground">
+                {timelineLoading ? "Carregando eventos…" : "Sem eventos ainda."}
+              </p>
+            )}
+          </section>
+        )}
+
         <div className="mb-8 rounded-2xl bg-surface p-5 shadow-sm">
           <p className="font-display text-sm font-bold text-foreground">
             Login das áreas internas (uma vez só, fica salvo na sessão)
