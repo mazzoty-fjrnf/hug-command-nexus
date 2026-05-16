@@ -174,18 +174,40 @@ function Demo1Page() {
     setSimLoading(true);
     setSimErro(null);
     setSimResultado(null);
+    setTimeline(null);
     try {
       const r = await simular({ data: { mesaNumero: mesa } });
       setSimResultado({
+        pedidoId: r.pedidoId,
         numero: r.numero,
         mesa: r.mesa,
         total: r.total,
         itens: r.itens,
       });
+      setTimelineLoading(true);
+      try {
+        const t = await carregarTimeline({ data: { pedidoId: r.pedidoId } });
+        setTimeline(t.eventos);
+      } finally {
+        setTimelineLoading(false);
+      }
     } catch (e) {
       setSimErro(e instanceof Error ? e.message : "Falha na simulação");
     } finally {
       setSimLoading(false);
+    }
+  };
+
+  const recarregarTimeline = async () => {
+    if (!simResultado) return;
+    setTimelineLoading(true);
+    try {
+      const t = await carregarTimeline({
+        data: { pedidoId: simResultado.pedidoId },
+      });
+      setTimeline(t.eventos);
+    } finally {
+      setTimelineLoading(false);
     }
   };
 
