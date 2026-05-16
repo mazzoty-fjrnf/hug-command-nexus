@@ -175,6 +175,8 @@ function PdvPage() {
       supabase.removeChannel(ch);
     };
   }, [sessao?.tenantId]);
+
+  const produtosFiltrados = useMemo(() => {
     return produtos.filter((p) => {
       if (catAtiva !== "todas" && p.categoria_id !== catAtiva) return false;
       if (busca && !p.nome.toLowerCase().includes(busca.toLowerCase())) return false;
