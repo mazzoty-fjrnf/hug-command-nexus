@@ -154,9 +154,41 @@ function Demo1Page() {
   } | null>(null);
   const [timeline, setTimeline] = useState<TimelineEvento[] | null>(null);
   const [timelineLoading, setTimelineLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
 
+  const navigate = useNavigate();
   const simular = useServerFn(simularPedidoCompleto);
   const carregarTimeline = useServerFn(getPedidoTimeline);
+  const resetar = useServerFn(reiniciarDemo);
+
+  const reiniciar = async () => {
+    if (
+      !confirm(
+        "Limpar todos os pedidos, comandas e pagamentos do tenant demo?",
+      )
+    )
+      return;
+    setResetLoading(true);
+    setResetMsg(null);
+    try {
+      await resetar({ data: undefined });
+      // limpa estado da sessão
+      setSimResultado(null);
+      setSimErro(null);
+      setTimeline(null);
+      setMesa("1");
+      setCopiado(false);
+      setResetMsg("Demo zerada. Pronto para começar.");
+      // volta para /demo1 (sem reload)
+      navigate({ to: "/demo1" });
+      setTimeout(() => setResetMsg(null), 2400);
+    } catch (e) {
+      setResetMsg(e instanceof Error ? e.message : "Falha ao reiniciar");
+    } finally {
+      setResetLoading(false);
+    }
+  };
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
