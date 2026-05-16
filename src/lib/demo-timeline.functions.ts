@@ -82,7 +82,7 @@ export const getPedidoTimeline = createServerFn({ method: "POST" })
         chave: "preparo",
         rotulo: "Em preparo",
         descricao: "Cozinha aceitou e começou o preparo",
-        ts: preparo.criado_em,
+        ts: preparo.criado_em!,
       });
 
     const pronto = historico?.find((h) => h.status_novo === "pronto");
@@ -91,7 +91,7 @@ export const getPedidoTimeline = createServerFn({ method: "POST" })
         chave: "pronto",
         rotulo: "Pronto na cozinha",
         descricao: "KDS marcou todos os itens como prontos",
-        ts: pronto.criado_em,
+        ts: pronto.criado_em!,
       });
 
     const finalizado = historico?.find((h) => h.status_novo === "finalizado");
@@ -100,7 +100,7 @@ export const getPedidoTimeline = createServerFn({ method: "POST" })
         chave: "entregue",
         rotulo: "Entregue na mesa",
         descricao: "Garçom confirmou a entrega",
-        ts: finalizado.criado_em,
+        ts: finalizado.criado_em!,
       });
 
     if (comanda?.fechada_em)
