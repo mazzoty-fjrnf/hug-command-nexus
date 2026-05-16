@@ -83,6 +83,8 @@ function PdvPage() {
   const [showCaixa, setShowCaixa] = useState(false);
   const [showHist, setShowHist] = useState(false);
   const [showMesas, setShowMesas] = useState(false);
+  const [mesaPre, setMesaPre] = useState<string | null>(null);
+  const [mesasAbertasCount, setMesasAbertasCount] = useState(0);
   const [showDividir, setShowDividir] = useState(false);
   const [pulseUid, setPulseUid] = useState<string | null>(null);
   const [showObsGeral, setShowObsGeral] = useState(false);
@@ -147,6 +149,32 @@ function PdvPage() {
       setProximoNumero(((maxRow?.numero as number) ?? 0) + 1);
     })();
   }, []);
+
+  // Contagem de mesas com comanda aberta — alimenta o badge do botão "Mesas"
+  useEffect(() => {
+    if (!sessao?.tenantId) return;
+    const tenantId = sessao.tenantId;
+    const carregar = async () => {
+      const { count } = await supabase
+        .from("comandas_mesa")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId)
+        .eq("status", "aberta");
+      setMesasAbertasCount(count ?? 0);
+    };
+    carregar();
+    const ch = supabase
+      .channel(`pdv-mesas-count-${tenantId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "comandas_mesa", filter: `tenant_id=eq.${tenantId}` },
+        () => carregar(),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [sessao?.tenantId]);
 
   const produtosFiltrados = useMemo(() => {
     return produtos.filter((p) => {
@@ -434,9 +462,32 @@ function PdvPage() {
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <IconBtn aria-label="Mesas abertas" onClick={() => setShowMesas(true)}>
-              <ClipboardList size={16} />
-            </IconBtn>
+            <button
+              type="button"
+              onClick={() => { setMesaPre(null); setShowMesas(true); }}
+              className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold transition-colors"
+              style={{
+                background: mesasAbertasCount > 0 ? "#FF5A1F" : "#F5F4F0",
+                color: mesasAbertasCount > 0 ? "#FFFFFF" : "#0B0B0F",
+              }}
+              aria-label={`Mesas abertas (${mesasAbertasCount})`}
+              title="Ver mesas abertas e fechar contas"
+            >
+              <ClipboardList size={14} strokeWidth={2.2} />
+              <span>Mesas</span>
+              <span
+                className="tabular px-1.5 py-0.5 rounded-md text-[10px]"
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  background: mesasAbertasCount > 0 ? "rgba(255,255,255,0.22)" : "#E7E5DF",
+                  color: mesasAbertasCount > 0 ? "#FFFFFF" : "#0B0B0F",
+                  minWidth: 18,
+                  textAlign: "center",
+                }}
+              >
+                {mesasAbertasCount}
+              </span>
+            </button>
             <IconBtn aria-label="Histórico" onClick={() => setShowHist(true)}>
               <HistoryIcon size={16} />
             </IconBtn>
@@ -465,14 +516,38 @@ function PdvPage() {
           </div>
 
           {modo === "mesa" && (
-            <Field label="Número da mesa" required>
-              <input
-                value={mesa}
-                onChange={(e) => setMesa(e.target.value)}
-                className="input-pdv"
-                placeholder="Ex.: 12"
-              />
-            </Field>
+            <>
+              <Field label="Número da mesa" required>
+                <input
+                  value={mesa}
+                  onChange={(e) => setMesa(e.target.value)}
+                  className="input-pdv"
+                  placeholder="Ex.: 12"
+                />
+              </Field>
+              <div
+                className="rounded-xl px-3 py-2.5 flex items-start gap-2"
+                style={{ background: "#FBF8F4", border: "1px solid rgba(11,11,15,0.06)" }}
+              >
+                <ClipboardList size={14} className="mt-0.5 text-stone-500" strokeWidth={2.2} />
+                <div className="flex-1">
+                  <p className="text-[11px] leading-snug text-stone-600">
+                    Itens da mesa vão acumulando na <strong>comanda</strong>. Para encerrar e
+                    cobrar, abra <strong>Mesas</strong> no topo.
+                  </p>
+                  {mesa.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => { setMesaPre(mesa.trim()); setShowMesas(true); }}
+                      className="mt-1.5 inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold"
+                      style={{ background: "#0B0B0F", color: "#FBF8F4" }}
+                    >
+                      Cobrar / fechar mesa {mesa.trim()}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
           )}
 
           {modo === "delivery" && (
@@ -771,7 +846,8 @@ function PdvPage() {
           tenantId={sessao.tenantId}
           userId={sessao.userId}
           chavePix={sessao.chavePix}
-          onClose={() => setShowMesas(false)}
+          mesaInicial={mesaPre}
+          onClose={() => { setShowMesas(false); setMesaPre(null); }}
         />
       )}
 
@@ -1418,11 +1494,13 @@ function MesasAbertasDrawer({
   tenantId,
   userId,
   chavePix,
+  mesaInicial,
   onClose,
 }: {
   tenantId: string;
   userId: string;
   chavePix: string | null;
+  mesaInicial?: string | null;
   onClose: () => void;
 }) {
   const [mesas, setMesas] = useState<ComandaAberta[]>([]);
@@ -1466,6 +1544,14 @@ function MesasAbertasDrawer({
       .order("criado_em", { ascending: true });
     setPedidos((data as PedidoComanda[]) ?? []);
   };
+
+  // Auto-seleciona a mesa quando vier de "Cobrar / fechar mesa N"
+  useEffect(() => {
+    if (!mesaInicial || mesas.length === 0 || selecionada) return;
+    const alvo = mesas.find((m) => String(m.mesa_numero).trim() === mesaInicial.trim());
+    if (alvo) abrirDetalhe(alvo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mesaInicial, mesas]);
 
   const cobrar = async (resumo: string, pags: Pagamento[]) => {
     if (!selecionada) return;
