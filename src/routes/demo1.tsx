@@ -249,17 +249,39 @@ function Demo1Page() {
   return (
     <main className="min-h-screen bg-canvas px-6 py-12">
       <div className="mx-auto max-w-4xl">
-        <header className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Restaurante demo · mesa {mesa}
-          </p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            Fluxo completo de teste
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-            Cliente abre o cardápio → cozinha vê no KDS → garçom entrega →
-            comanda fechada → pagamento registrado.
-          </p>
+        <header className="mb-8 flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              Restaurante demo · mesa {mesa}
+            </p>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+              Fluxo completo de teste
+            </h1>
+            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+              Cliente abre o cardápio → cozinha vê no KDS → garçom entrega →
+              comanda fechada → pagamento registrado.
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <button
+              type="button"
+              onClick={reiniciar}
+              disabled={resetLoading}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-canvas px-4 font-display text-sm font-bold text-foreground shadow-sm transition-transform active:scale-[0.97] disabled:opacity-60"
+            >
+              {resetLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RotateCcw className="h-4 w-4" />
+              )}
+              {resetLoading ? "Reiniciando…" : "Reiniciar demo"}
+            </button>
+            {resetMsg && (
+              <span className="font-mono text-xs text-muted-foreground">
+                {resetMsg}
+              </span>
+            )}
+          </div>
         </header>
 
         {/* Simulador cliente: mesa + QR + link */}
