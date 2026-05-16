@@ -136,6 +136,16 @@ const extras: Atalho[] = [
 function Demo1Page() {
   const [mesa, setMesa] = useState("1");
   const [copiado, setCopiado] = useState(false);
+  const [simLoading, setSimLoading] = useState(false);
+  const [simErro, setSimErro] = useState<string | null>(null);
+  const [simResultado, setSimResultado] = useState<{
+    numero: number;
+    mesa: string;
+    total: number;
+    itens: number;
+  } | null>(null);
+
+  const simular = useServerFn(simularPedidoCompleto);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
@@ -149,6 +159,25 @@ function Demo1Page() {
       setTimeout(() => setCopiado(false), 1600);
     } catch {
       /* noop */
+    }
+  };
+
+  const rodarSimulacao = async () => {
+    setSimLoading(true);
+    setSimErro(null);
+    setSimResultado(null);
+    try {
+      const r = await simular({ data: { mesaNumero: mesa } });
+      setSimResultado({
+        numero: r.numero,
+        mesa: r.mesa,
+        total: r.total,
+        itens: r.itens,
+      });
+    } catch (e) {
+      setSimErro(e instanceof Error ? e.message : "Falha na simulação");
+    } finally {
+      setSimLoading(false);
     }
   };
 
