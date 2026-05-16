@@ -143,13 +143,17 @@ function Demo1Page() {
   const [simLoading, setSimLoading] = useState(false);
   const [simErro, setSimErro] = useState<string | null>(null);
   const [simResultado, setSimResultado] = useState<{
+    pedidoId: string;
     numero: number;
     mesa: string;
     total: number;
     itens: number;
   } | null>(null);
+  const [timeline, setTimeline] = useState<TimelineEvento[] | null>(null);
+  const [timelineLoading, setTimelineLoading] = useState(false);
 
   const simular = useServerFn(simularPedidoCompleto);
+  const carregarTimeline = useServerFn(getPedidoTimeline);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "";
