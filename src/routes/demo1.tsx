@@ -10,9 +10,14 @@ import {
   ArrowRight,
   Copy,
   ExternalLink,
+  Zap,
+  Check,
+  Loader2,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { simularPedidoCompleto } from "@/lib/demo-seed.functions";
 
 export const Route = createFileRoute("/demo1")({
   head: () => ({
