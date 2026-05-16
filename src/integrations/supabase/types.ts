@@ -481,6 +481,139 @@ export type Database = {
           },
         ]
       }
+      estoque_itens: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          categoria: Database["public"]["Enums"]["categoria_estoque"]
+          codigo: string | null
+          criado_em: string
+          custo_unitario: number | null
+          fornecedor: string | null
+          id: string
+          nome: string
+          quantidade_atual: number
+          quantidade_ideal: number | null
+          quantidade_minima: number
+          tenant_id: string
+          ultima_movimentacao_em: string | null
+          unidade: Database["public"]["Enums"]["unidade_medida"]
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          categoria?: Database["public"]["Enums"]["categoria_estoque"]
+          codigo?: string | null
+          criado_em?: string
+          custo_unitario?: number | null
+          fornecedor?: string | null
+          id?: string
+          nome: string
+          quantidade_atual?: number
+          quantidade_ideal?: number | null
+          quantidade_minima?: number
+          tenant_id: string
+          ultima_movimentacao_em?: string | null
+          unidade?: Database["public"]["Enums"]["unidade_medida"]
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          categoria?: Database["public"]["Enums"]["categoria_estoque"]
+          codigo?: string | null
+          criado_em?: string
+          custo_unitario?: number | null
+          fornecedor?: string | null
+          id?: string
+          nome?: string
+          quantidade_atual?: number
+          quantidade_ideal?: number | null
+          quantidade_minima?: number
+          tenant_id?: string
+          ultima_movimentacao_em?: string | null
+          unidade?: Database["public"]["Enums"]["unidade_medida"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_itens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_movimentacoes: {
+        Row: {
+          criado_em: string
+          id: string
+          item_id: string
+          motivo: string | null
+          pedido_id: string | null
+          quantidade: number
+          quantidade_anterior: number
+          quantidade_posterior: number
+          tenant_id: string
+          tipo: Database["public"]["Enums"]["tipo_movimentacao"]
+          usuario_id: string | null
+        }
+        Insert: {
+          criado_em?: string
+          id?: string
+          item_id: string
+          motivo?: string | null
+          pedido_id?: string | null
+          quantidade: number
+          quantidade_anterior: number
+          quantidade_posterior: number
+          tenant_id: string
+          tipo: Database["public"]["Enums"]["tipo_movimentacao"]
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          item_id?: string
+          motivo?: string | null
+          pedido_id?: string | null
+          quantidade?: number
+          quantidade_anterior?: number
+          quantidade_posterior?: number
+          tenant_id?: string
+          tipo?: Database["public"]["Enums"]["tipo_movimentacao"]
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       features_tenant: {
         Row: {
           ativo: boolean | null
@@ -1323,6 +1456,7 @@ export type Database = {
       tenants: {
         Row: {
           ativo: boolean
+          cardapio_publico: boolean
           cor_principal: string
           criado_em: string
           endereco: string | null
@@ -1336,6 +1470,7 @@ export type Database = {
         }
         Insert: {
           ativo?: boolean
+          cardapio_publico?: boolean
           cor_principal?: string
           criado_em?: string
           endereco?: string | null
@@ -1349,6 +1484,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          cardapio_publico?: boolean
           cor_principal?: string
           criado_em?: string
           endereco?: string | null
@@ -1481,6 +1617,20 @@ export type Database = {
         Args: { _mesa_numero: string; _tenant: string }
         Returns: Json
       }
+      get_configuracoes_publicas: {
+        Args: { _tenant: string }
+        Returns: {
+          balcao_ativo: boolean
+          delivery_ativo: boolean
+          horario_abertura: string
+          horario_fechamento: string
+          mesa_ativo: boolean
+          modo_rush_ativo: boolean
+          taxa_entrega: number
+          tempo_estimado_minutos: number
+          tempo_rush_adicional: number
+        }[]
+      }
       get_mesa_by_token: {
         Args: { _token: string }
         Returns: {
@@ -1528,12 +1678,47 @@ export type Database = {
         }
       }
       proximo_numero_pedido: { Args: { _tenant: string }; Returns: number }
+      registrar_movimentacao: {
+        Args: {
+          _item_id: string
+          _motivo?: string
+          _quantidade: number
+          _tipo: Database["public"]["Enums"]["tipo_movimentacao"]
+        }
+        Returns: {
+          criado_em: string
+          id: string
+          item_id: string
+          motivo: string | null
+          pedido_id: string | null
+          quantidade: number
+          quantidade_anterior: number
+          quantidade_posterior: number
+          tenant_id: string
+          tipo: Database["public"]["Enums"]["tipo_movimentacao"]
+          usuario_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "estoque_movimentacoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       rotacionar_token_mesa: { Args: { _mesa_id: string }; Returns: string }
       seed_mesas_padrao: { Args: { _tenant: string }; Returns: number }
     }
     Enums: {
       canal_pedido: "delivery" | "retirada" | "mesa" | "balcao"
+      categoria_estoque:
+        | "ingrediente"
+        | "bebida"
+        | "embalagem"
+        | "limpeza"
+        | "outro"
       mesa_status: "livre" | "ocupada" | "reservada" | "bloqueada"
+      tipo_movimentacao: "entrada" | "saida" | "ajuste_inventario" | "correcao"
+      unidade_medida: "un" | "kg" | "g" | "l" | "ml" | "cx" | "pct"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1662,7 +1847,16 @@ export const Constants = {
   public: {
     Enums: {
       canal_pedido: ["delivery", "retirada", "mesa", "balcao"],
+      categoria_estoque: [
+        "ingrediente",
+        "bebida",
+        "embalagem",
+        "limpeza",
+        "outro",
+      ],
       mesa_status: ["livre", "ocupada", "reservada", "bloqueada"],
+      tipo_movimentacao: ["entrada", "saida", "ajuste_inventario", "correcao"],
+      unidade_medida: ["un", "kg", "g", "l", "ml", "cx", "pct"],
     },
   },
 } as const
