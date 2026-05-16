@@ -150,7 +150,31 @@ function PdvPage() {
     })();
   }, []);
 
-  const produtosFiltrados = useMemo(() => {
+  // Contagem de mesas com comanda aberta — alimenta o badge do botão "Mesas"
+  useEffect(() => {
+    if (!sessao?.tenantId) return;
+    const tenantId = sessao.tenantId;
+    const carregar = async () => {
+      const { count } = await supabase
+        .from("comandas_mesa")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId)
+        .eq("status", "aberta");
+      setMesasAbertasCount(count ?? 0);
+    };
+    carregar();
+    const ch = supabase
+      .channel(`pdv-mesas-count-${tenantId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "comandas_mesa", filter: `tenant_id=eq.${tenantId}` },
+        () => carregar(),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [sessao?.tenantId]);
     return produtos.filter((p) => {
       if (catAtiva !== "todas" && p.categoria_id !== catAtiva) return false;
       if (busca && !p.nome.toLowerCase().includes(busca.toLowerCase())) return false;
