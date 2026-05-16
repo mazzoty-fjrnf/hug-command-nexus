@@ -1,69 +1,76 @@
-# Configuração multi-tenant — DNS e produção
+# Configuração multi-tenant — domínio e produção
 
-Este documento descreve como configurar o domínio para que o Comanda funcione como SaaS multi-tenant em produção.
+Este documento descreve como o Comanda funciona como SaaS multi-tenant em produção.
 
-## 1. Wildcard DNS
+## 1. Domínio único
 
-Aponte um **A record** ou **CNAME** wildcard para o deploy (Vercel, Cloudflare, etc):
-
-```
-*.comanda.app   →   cname.vercel-dns.com   (ou IP do deploy)
-comanda.app     →   cname.vercel-dns.com
-```
-
-Isso faz com que **qualquer subdomínio** (`burguerdobairro.comanda.app`, `pizzariadojoao.comanda.app`, etc.) caia no mesmo deploy.
-
-## 2. Subdomínio reservado: central
+Não usamos wildcard DNS. Todos os tenants são servidos pelo mesmo domínio:
 
 ```
-central.comanda.app  →  mesmo deploy
+app.comandanamao.com.br   →   deploy Lovable (Cloudflare Workers)
+comandanamao.com.br       →   site institucional / redirect para app.*
+www.comandanamao.com.br   →   redirect para app.*
 ```
 
-O front-end detecta `hostname === "central.comanda.app"` e:
+O tenant é identificado pelo **primeiro segmento do path**, não pelo subdomínio.
+
+## 2. Path reservado: central
+
+```
+app.comandanamao.com.br/central         → painel master (login + dashboard)
+app.comandanamao.com.br/central/login   → login do master
+```
+
+O front-end detecta `pathname` começando com `/central` e:
 
 - Não tenta carregar tenant do banco
 - Não bloqueia rotas com 404 de tenant
-- Acessa apenas `/central` e `/central/login`
+- Restringe acesso a usuários com papel `master`
 
 ## 3. Como o React resolve o tenant
 
 Implementado em `src/contexts/TenantContext.tsx::resolveSlug()`:
 
-| Hostname                                 | Resultado                          |
-| ---------------------------------------- | ---------------------------------- |
-| `burguerdobairro.comanda.app`            | slug = `burguerdobairro`           |
-| `central.comanda.app`                    | `isCentralHost = true`, slug=null  |
-| `comanda.app`                            | slug = `?tenant=` ou `default`     |
-| `localhost` / `*.lovable.app` (preview)  | slug = `?tenant=` ou `default`     |
+| URL                                                       | Resultado                          |
+| --------------------------------------------------------- | ---------------------------------- |
+| `app.comandanamao.com.br/burguerdobairro/admin`           | slug = `burguerdobairro`           |
+| `app.comandanamao.com.br/central`                         | `isCentralHost = true`, slug=null  |
+| `app.comandanamao.com.br/`                                | slug = `?tenant=` (fallback dev)   |
+| `localhost` / `*.lovable.app` (preview)                   | slug = `?tenant=` (fallback dev)   |
 
-## 4. Vercel / hosting — Domains
+## 4. Hosting — Domains
 
-1. No painel do Vercel, adicione o domínio **`comanda.app`** ao projeto
-2. Adicione também **`*.comanda.app`** (wildcard) — Vercel pede plano Pro
-3. Adicione **`central.comanda.app`** explicitamente
-4. SSL é provisionado automaticamente para o wildcard
+Já configurado em Lovable:
+
+1. `app.comandanamao.com.br` — domínio principal do app multi-tenant
+2. `comandanamao.com.br` e `www.comandanamao.com.br` — domínios institucionais
+3. SSL provisionado automaticamente pela Lovable
+
+Sem necessidade de wildcard, plano Pro de Vercel, nem entradas DNS adicionais por tenant.
 
 ## 5. Onboarding de novo restaurante
 
 1. Operação cadastra o tenant no painel `/central` com `slug=novonome`
-2. Restaurante já fica acessível em `https://novonome.comanda.app`
-3. Sem deploy adicional — o wildcard cobre
+2. Restaurante já fica acessível em `https://app.comandanamao.com.br/novonome`
+3. Admin do restaurante loga em `https://app.comandanamao.com.br/novonome/admin/login`
+4. Sem deploy adicional, sem mexer em DNS
 
 ## 6. Rotas finais e quem pode acessar
 
-| Rota                        | Tenant?   | Quem pode                        |
-| --------------------------- | --------- | -------------------------------- |
-| `/central`, `/central/login`| não       | usuários do painel master        |
-| `/admin/*`                  | sim       | papel `admin`                    |
-| `/kds`                      | sim       | papel `cozinha` ou `admin`       |
-| `/pdv`                      | sim       | papel `caixa` ou `admin`         |
-| `/garcom`                   | sim       | papel `garcom` ou `admin`        |
-| `/`                         | sim       | público (cardápio)               |
-| `/mesa/:numero`             | sim       | público (redireciona para `/`)   |
-| `/acompanhar/:id`           | sim       | público                          |
-| `/comprovante/:id`          | sim       | público                          |
+| Rota                                  | Tenant?   | Quem pode                        |
+| ------------------------------------- | --------- | -------------------------------- |
+| `/central`, `/central/login`          | não       | usuários do painel master        |
+| `/$slug`                              | sim       | público (cardápio)               |
+| `/$slug/mesa/:numero`                 | sim       | público (mesa via QR)            |
+| `/m/:token`                           | sim       | público (deep link de mesa)      |
+| `/$slug/delivery`                     | sim       | público                          |
+| `/acompanhar/:id`, `/comprovante/:id` | sim       | público                          |
+| `/$slug/admin/*`                      | sim       | papel `admin`                    |
+| `/$slug/pdv`                          | sim       | papel `caixa` ou `admin`         |
+| `/$slug/kds`                          | sim       | papel `cozinha` ou `admin`       |
+| `/$slug/garcom`                       | sim       | papel `garcom` ou `admin`        |
 
-Cada rota com login redireciona para `/admin/login` se a sessão estiver ausente ou o papel for inválido.
+Cada rota com login redireciona para `/$slug/admin/login` se a sessão estiver ausente ou o papel for inválido.
 
 ## 7. Garantia de isolamento entre tenants
 

@@ -6,7 +6,7 @@ PDV multi-tenant para restaurantes brasileiros. Cobre cardápio digital, mesa (Q
 
 ## 1. Visão geral
 
-- **Multi-tenant por subdomínio**: `{slug}.comandanamao.com.br` → restaurante; `central.*` → painel master.
+- **Multi-tenant por path**: cliente acessa `app.comandanamao.com.br/{slug}/...` (ex.: login do admin do restaurante em `app.comandanamao.com.br/{slug}/admin/login`). O painel master fica em `app.comandanamao.com.br/central`.
 - **Canais operacionais**: cardápio público, mesa via QR, app de garçom, PDV balcão, KDS cozinha, delivery.
 - **Fiscal**: integração NFE.io com emissão e webhooks.
 - **Realtime** em todas as telas operacionais (pedidos, comandas, KDS, chamadas de garçom, estoque).
@@ -66,11 +66,11 @@ Regras:
 
 ## 5. Multi-tenant
 
-- **Resolução de slug** em `TenantContext` por hostname (`burguer.comandanamao.com.br` → `burguer`; `central.*` → painel master sem tenant).
+- **Resolução de slug** em `TenantContext` pelo **primeiro segmento do path** (`/burguer/admin/...` → `burguer`; `/central/...` → painel master sem tenant). Fallback dev via `?tenant=` quando rodando em `/`.
 - **Isolamento**: toda query passa por `tq(tenantId)` (`src/lib/tenant-query.ts`), que injeta `eq('tenant_id', …)` em SELECT/UPDATE/DELETE e `tenant_id` em INSERT.
 - **RLS** no Postgres é o backstop. Funções SECURITY DEFINER `current_tenant_id()` e `current_user_papel()` derivam tudo do JWT (`auth.jwt() ->> 'email'` → `public.usuarios`).
 - **Papéis**: `master | admin | caixa | garcom | cozinha`.
-- **Wildcard DNS** `*.comandanamao.com.br` apontando para o mesmo deploy. Onboarding de tenant é só cadastrar slug no central. Ver `docs/multi-tenant.md`.
+- **Domínio único** `app.comandanamao.com.br` serve todos os tenants — onboarding é só cadastrar slug no central, sem DNS. Ver `docs/multi-tenant.md`.
 
 ## 6. Rotas principais
 
