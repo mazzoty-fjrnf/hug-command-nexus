@@ -13,15 +13,18 @@ import {
   Zap,
   Check,
   Loader2,
+  RotateCcw,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { simularPedidoCompleto } from "@/lib/demo-seed.functions";
 import {
   getPedidoTimeline,
   type TimelineEvento,
 } from "@/lib/demo-timeline.functions";
+import { reiniciarDemo } from "@/lib/demo-reset.functions";
 
 export const Route = createFileRoute("/demo1")({
   head: () => ({
