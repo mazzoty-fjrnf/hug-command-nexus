@@ -1386,23 +1386,49 @@ type PedidoHist = {
   id: string;
   numero: number;
   cliente_nome: string | null;
+  mesa_numero: string | null;
+  modo: string | null;
   total: number;
   forma_pagamento: string | null;
   criado_em: string;
+  comanda_id: string | null;
 };
 
+type ComandaFechadaHist = {
+  id: string;
+  mesa_numero: string;
+  total: number;
+  pessoas: number;
+  aberta_em: string;
+  fechada_em: string | null;
+};
+
+type ItemHist = { id: string; nome: string; quantidade: number; preco_unitario: number; subtotal: number; observacao: string | null };
+type MovHist = { id: string; tipo: string; valor: number; motivo: string | null; criado_em: string };
+
 function HistoricoDrawer({ tenantId, onClose }: { tenantId: string; onClose: () => void }) {
+  const [tab, setTab] = useState<"pedidos" | "mesas">("pedidos");
   const [pedidos, setPedidos] = useState<PedidoHist[] | null>(null);
+  const [comandas, setComandas] = useState<ComandaFechadaHist[] | null>(null);
+  const [expandido, setExpandido] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       const inicio = new Date();
       inicio.setHours(0, 0, 0, 0);
-      const { data } = await tq(tenantId)
-        .select("pedidos", "id,numero,cliente_nome,total,forma_pagamento,criado_em")
-        .gte("criado_em", inicio.toISOString())
-        .order("criado_em", { ascending: false });
-      setPedidos((data as PedidoHist[]) ?? []);
+      const [pRes, cRes] = await Promise.all([
+        tq(tenantId)
+          .select("pedidos", "id,numero,cliente_nome,mesa_numero,modo,total,forma_pagamento,criado_em,comanda_id")
+          .gte("criado_em", inicio.toISOString())
+          .order("criado_em", { ascending: false }),
+        tq(tenantId)
+          .select("comandas_mesa", "id,mesa_numero,total,pessoas,aberta_em,fechada_em")
+          .eq("status", "fechada")
+          .gte("fechada_em", inicio.toISOString())
+          .order("fechada_em", { ascending: false }),
+      ]);
+      setPedidos((pRes.data as PedidoHist[]) ?? []);
+      setComandas((cRes.data as ComandaFechadaHist[]) ?? []);
     })();
   }, [tenantId]);
 
@@ -1417,7 +1443,9 @@ function HistoricoDrawer({ tenantId, onClose }: { tenantId: string; onClose: () 
             <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 20 }}>
               Histórico do dia
             </h3>
-            <p className="text-xs text-stone-500">{pedidos?.length ?? 0} pedidos</p>
+            <p className="text-xs text-stone-500">
+              {tab === "pedidos" ? `${pedidos?.length ?? 0} pedidos` : `${comandas?.length ?? 0} mesas fechadas`}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -1426,50 +1454,225 @@ function HistoricoDrawer({ tenantId, onClose }: { tenantId: string; onClose: () 
             <X size={18} />
           </button>
         </div>
+
+        <div className="px-4 pt-3 flex gap-2">
+          {(["pedidos", "mesas"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => { setTab(t); setExpandido(null); }}
+              className="flex-1 h-10 rounded-xl text-sm font-semibold transition-colors"
+              style={{
+                background: tab === t ? "#0B0B0F" : "#F5F2EC",
+                color: tab === t ? "#FBF8F4" : "#0B0B0F",
+              }}
+            >
+              {t === "pedidos" ? "Pedidos" : "Mesas fechadas"}
+            </button>
+          ))}
+        </div>
+
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {pedidos === null ? (
+          {tab === "pedidos" ? (
+            pedidos === null ? (
+              <p className="text-sm text-stone-400 p-4">Carregando…</p>
+            ) : pedidos.length === 0 ? (
+              <p className="text-sm text-stone-400 p-4 text-center">Nenhum pedido hoje</p>
+            ) : (
+              pedidos.map((p) => (
+                <PedidoHistCard key={p.id} pedido={p} tenantId={tenantId} expandido={expandido === p.id} onToggle={() => setExpandido(expandido === p.id ? null : p.id)} />
+              ))
+            )
+          ) : comandas === null ? (
             <p className="text-sm text-stone-400 p-4">Carregando…</p>
-          ) : pedidos.length === 0 ? (
-            <p className="text-sm text-stone-400 p-4 text-center">Nenhum pedido hoje</p>
+          ) : comandas.length === 0 ? (
+            <p className="text-sm text-stone-400 p-4 text-center">Nenhuma mesa fechada hoje</p>
           ) : (
-            pedidos.map((p) => (
-              <Link
-                key={p.id}
-                to="/comprovante/$pedidoId"
-                params={{ pedidoId: p.id }}
-                className="block p-4 rounded-2xl bg-stone-50 hover:bg-stone-100 transition-colors"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div
-                      className="font-bold"
-                      style={{ fontFamily: "var(--font-mono)", fontSize: 14 }}
-                    >
-                      #{String(p.numero).padStart(4, "0")}
-                    </div>
-                    <div className="text-sm font-semibold mt-0.5">
-                      {p.cliente_nome ?? "—"}
-                    </div>
-                    <div className="text-xs text-stone-500 mt-0.5">
-                      {new Date(p.criado_em).toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}{" "}
-                      · {p.forma_pagamento ?? "—"}
-                    </div>
-                  </div>
-                  <div
-                    className="tabular font-bold"
-                    style={{ fontFamily: "var(--font-display)", fontSize: 18 }}
-                  >
-                    {formatBRL(p.total)}
-                  </div>
-                </div>
-              </Link>
+            comandas.map((c) => (
+              <ComandaHistCard key={c.id} comanda={c} tenantId={tenantId} expandido={expandido === c.id} onToggle={() => setExpandido(expandido === c.id ? null : c.id)} />
             ))
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function PedidoHistCard({ pedido, tenantId, expandido, onToggle }: { pedido: PedidoHist; tenantId: string; expandido: boolean; onToggle: () => void }) {
+  const [itens, setItens] = useState<ItemHist[] | null>(null);
+  useEffect(() => {
+    if (!expandido || itens) return;
+    (async () => {
+      const { data } = await tq(tenantId)
+        .select("itens_pedido", "id,nome,quantidade,preco_unitario,subtotal,observacao")
+        .eq("pedido_id", pedido.id);
+      setItens((data as ItemHist[]) ?? []);
+    })();
+  }, [expandido, itens, pedido.id, tenantId]);
+
+  return (
+    <div className="rounded-2xl bg-stone-50 overflow-hidden">
+      <button onClick={onToggle} className="w-full p-4 text-left hover:bg-stone-100 transition-colors">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="font-bold" style={{ fontFamily: "var(--font-mono)", fontSize: 14 }}>
+              #{String(pedido.numero).padStart(4, "0")}
+            </div>
+            <div className="text-sm font-semibold mt-0.5">
+              {pedido.cliente_nome ?? (pedido.mesa_numero ? `Mesa ${pedido.mesa_numero}` : "—")}
+            </div>
+            <div className="text-xs text-stone-500 mt-0.5">
+              {new Date(pedido.criado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+              {" · "}{pedido.modo ?? "—"}{" · "}{pedido.forma_pagamento ?? "—"}
+            </div>
+          </div>
+          <div className="tabular font-bold" style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>
+            {formatBRL(pedido.total)}
+          </div>
+        </div>
+      </button>
+      {expandido && (
+        <div className="px-4 pb-4 border-t pt-3 space-y-2" style={{ borderColor: "rgba(11,11,15,0.06)" }}>
+          {itens === null ? (
+            <p className="text-xs text-stone-400">Carregando itens…</p>
+          ) : itens.length === 0 ? (
+            <p className="text-xs text-stone-400">Sem itens</p>
+          ) : (
+            itens.map((i) => (
+              <div key={i.id} className="flex items-start justify-between text-sm">
+                <div className="flex-1">
+                  <div><span className="font-semibold" style={{ fontFamily: "var(--font-mono)" }}>{i.quantidade}x</span> {i.nome}</div>
+                  {i.observacao && <div className="text-xs text-stone-500 mt-0.5">{i.observacao}</div>}
+                </div>
+                <div className="tabular font-semibold ml-3" style={{ fontFamily: "var(--font-mono)" }}>{formatBRL(i.subtotal)}</div>
+              </div>
+            ))
+          )}
+          <Link
+            to="/comprovante/$pedidoId"
+            params={{ pedidoId: pedido.id }}
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:underline"
+          >
+            <Printer size={12} /> Ver comprovante
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ComandaHistCard({ comanda, tenantId, expandido, onToggle }: { comanda: ComandaFechadaHist; tenantId: string; expandido: boolean; onToggle: () => void }) {
+  const [pedidos, setPedidos] = useState<(PedidoHist & { itens?: ItemHist[] })[] | null>(null);
+  const [movs, setMovs] = useState<MovHist[] | null>(null);
+
+  useEffect(() => {
+    if (!expandido || pedidos) return;
+    (async () => {
+      const [pRes, mRes] = await Promise.all([
+        tq(tenantId)
+          .select("pedidos", "id,numero,cliente_nome,mesa_numero,modo,total,forma_pagamento,criado_em,comanda_id")
+          .eq("comanda_id", comanda.id)
+          .order("criado_em", { ascending: true }),
+        tq(tenantId)
+          .select("movimentacoes_caixa", "id,tipo,valor,motivo,criado_em")
+          .eq("comanda_id", comanda.id)
+          .order("criado_em", { ascending: true }),
+      ]);
+      const lista = (pRes.data as PedidoHist[]) ?? [];
+      const ids = lista.map((p) => p.id);
+      let itensMap: Record<string, ItemHist[]> = {};
+      if (ids.length > 0) {
+        const { data: itensData } = await tq(tenantId)
+          .select("itens_pedido", "id,pedido_id,nome,quantidade,preco_unitario,subtotal,observacao")
+          .in("pedido_id", ids);
+        for (const it of ((itensData as (ItemHist & { pedido_id: string })[]) ?? [])) {
+          (itensMap[it.pedido_id] ||= []).push(it);
+        }
+      }
+      setPedidos(lista.map((p) => ({ ...p, itens: itensMap[p.id] ?? [] })));
+      setMovs((mRes.data as MovHist[]) ?? []);
+    })();
+  }, [expandido, pedidos, comanda.id, tenantId]);
+
+  const duracaoMin = comanda.fechada_em
+    ? Math.max(1, Math.round((new Date(comanda.fechada_em).getTime() - new Date(comanda.aberta_em).getTime()) / 60000))
+    : null;
+
+  return (
+    <div className="rounded-2xl bg-stone-50 overflow-hidden">
+      <button onClick={onToggle} className="w-full p-4 text-left hover:bg-stone-100 transition-colors">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="font-bold" style={{ fontFamily: "var(--font-display)", fontSize: 16 }}>
+              Mesa {comanda.mesa_numero}
+            </div>
+            <div className="text-xs text-stone-500 mt-0.5">
+              {comanda.pessoas} {comanda.pessoas === 1 ? "pessoa" : "pessoas"}
+              {duracaoMin ? ` · ${duracaoMin} min` : ""}
+              {comanda.fechada_em ? ` · ${new Date(comanda.fechada_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}
+            </div>
+          </div>
+          <div className="tabular font-bold" style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>
+            {formatBRL(comanda.total)}
+          </div>
+        </div>
+      </button>
+      {expandido && (
+        <div className="px-4 pb-4 border-t pt-3 space-y-4" style={{ borderColor: "rgba(11,11,15,0.06)" }}>
+          {pedidos === null ? (
+            <p className="text-xs text-stone-400">Carregando detalhes…</p>
+          ) : (
+            <>
+              <div className="space-y-3">
+                {pedidos.length === 0 && <p className="text-xs text-stone-400">Sem pedidos vinculados</p>}
+                {pedidos.map((p) => (
+                  <div key={p.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs text-stone-500">
+                      <span style={{ fontFamily: "var(--font-mono)" }}>
+                        #{String(p.numero).padStart(4, "0")} · {new Date(p.criado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      <Link
+                        to="/comprovante/$pedidoId"
+                        params={{ pedidoId: p.id }}
+                        className="inline-flex items-center gap-1 font-semibold text-orange-600 hover:underline"
+                      >
+                        <Printer size={11} /> Comprovante
+                      </Link>
+                    </div>
+                    {(p.itens ?? []).map((i) => (
+                      <div key={i.id} className="flex items-start justify-between text-sm">
+                        <div className="flex-1">
+                          <div><span className="font-semibold" style={{ fontFamily: "var(--font-mono)" }}>{i.quantidade}x</span> {i.nome}</div>
+                          {i.observacao && <div className="text-xs text-stone-500 mt-0.5">{i.observacao}</div>}
+                        </div>
+                        <div className="tabular font-semibold ml-3" style={{ fontFamily: "var(--font-mono)" }}>{formatBRL(i.subtotal)}</div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              {movs && movs.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-stone-500">Pagamentos</div>
+                  {movs.map((m) => (
+                    <div key={m.id} className="flex items-start justify-between text-sm">
+                      <div className="flex-1 text-stone-700">{m.motivo ?? m.tipo}</div>
+                      <div className="tabular font-semibold ml-3" style={{ fontFamily: "var(--font-mono)" }}>{formatBRL(Number(m.valor))}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: "rgba(11,11,15,0.06)" }}>
+                <span className="text-sm font-semibold">Total da mesa</span>
+                <span className="tabular font-bold" style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>
+                  {formatBRL(comanda.total)}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
