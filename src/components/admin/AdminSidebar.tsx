@@ -20,6 +20,7 @@ type Item = {
     | "/$slug/admin/mesas"
     | "/$slug/admin/cardapio"
     | "/$slug/admin/estoque"
+    | "/$slug/admin/caixa"
     | "/$slug/admin/relatorios"
     | "/$slug/admin/equipe"
     | "/$slug/admin/ajustes";
