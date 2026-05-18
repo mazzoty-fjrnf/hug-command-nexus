@@ -8,6 +8,7 @@ import {
   Users,
   Settings,
   ClipboardList,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
