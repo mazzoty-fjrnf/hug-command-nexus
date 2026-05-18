@@ -827,6 +827,7 @@ export type Database = {
       }
       movimentacoes_caixa: {
         Row: {
+          categoria: string | null
           comanda_id: string | null
           criado_em: string
           id: string
@@ -837,6 +838,7 @@ export type Database = {
           valor: number
         }
         Insert: {
+          categoria?: string | null
           comanda_id?: string | null
           criado_em?: string
           id?: string
@@ -847,6 +849,7 @@ export type Database = {
           valor: number
         }
         Update: {
+          categoria?: string | null
           comanda_id?: string | null
           criado_em?: string
           id?: string
