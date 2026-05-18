@@ -829,11 +829,13 @@ function PdvPage() {
         />
       )}
 
-      {showCaixa && sessao && (
-        <CaixaModal
+      {sessao && (
+        <OperacoesSheet
+          open={showCaixa}
+          onOpenChange={setShowCaixa}
+          mode="pdv"
           tenantId={sessao.tenantId}
           userId={sessao.userId}
-          onClose={() => setShowCaixa(false)}
         />
       )}
 
