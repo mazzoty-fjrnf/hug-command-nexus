@@ -20,7 +20,6 @@ export async function registrarMovimentacao(input: MovimentacaoInput) {
       tipo: input.tipo,
       valor: input.valor,
       motivo: input.motivo ?? null,
-      // @ts-expect-error coluna recém adicionada — types do supabase ainda não regenerados.
       categoria: input.categoria ?? null,
       comanda_id: input.comandaId ?? null,
       usuario_id: input.usuarioId ?? null,
