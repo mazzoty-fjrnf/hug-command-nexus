@@ -33,9 +33,9 @@ export const Route = createFileRoute("/$slug/admin/caixa")({
 });
 
 function CaixaAdminPage() {
-  const { tenant, usuario } = useAdmin();
+  const { tenant, user } = useAdmin();
   const tenantId = tenant?.id ?? null;
-  const userId = usuario?.id ?? "";
+  const userId = user?.id ?? "";
 
   const [periodo, setPeriodo] = useState<Periodo>("hoje");
   const [customIni, setCustomIni] = useState("");
