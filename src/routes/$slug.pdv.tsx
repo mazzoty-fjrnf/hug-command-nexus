@@ -1310,80 +1310,9 @@ function DescontoModal({
   );
 }
 
-function CaixaModal({
-  tenantId,
-  userId,
-  onClose,
-}: {
-  tenantId: string;
-  userId: string;
-  onClose: () => void;
-}) {
-  const [tipo, setTipo] = useState<"sangria" | "suprimento">("sangria");
-  const [valor, setValor] = useState<number>(0);
-  const [motivo, setMotivo] = useState("");
+// CaixaModal removido — substituído por OperacoesSheet (PDV: Reforço + Sangria).
+// Despesas vivem no painel admin em /$slug/admin/caixa.
 
-  const salvar = async () => {
-    if (valor <= 0) return toast.error("Informe um valor válido");
-    const { error } = await tq(tenantId).insert("movimentacoes_caixa", {
-      tipo,
-      valor,
-      motivo: motivo || null,
-      usuario_id: userId,
-    });
-    if (error) return toast.error("Erro ao registrar");
-    toast.success(`${tipo === "sangria" ? "Sangria" : "Suprimento"} registrado`);
-    onClose();
-  };
-
-  return (
-    <ModalShell title="Movimentação de caixa" onClose={onClose}>
-      <div className="flex gap-2 mb-4">
-        <button
-          onClick={() => setTipo("sangria")}
-          className="flex-1 h-12 rounded-xl font-semibold"
-          style={tipo === "sangria" ? { background: "#E5304A", color: "#fff" } : { background: "#F5F4F0" }}
-        >
-          Sangria
-        </button>
-        <button
-          onClick={() => setTipo("suprimento")}
-          className="flex-1 h-12 rounded-xl font-semibold"
-          style={tipo === "suprimento" ? { background: "#00A656", color: "#fff" } : { background: "#F5F4F0" }}
-        >
-          Suprimento
-        </button>
-      </div>
-      <Field label="Valor">
-        <input
-          type="number"
-          step="0.01"
-          value={valor}
-          onChange={(e) => setValor(Number(e.target.value))}
-          className="input-pdv tabular"
-          style={{ fontFamily: "var(--font-mono)" }}
-        />
-      </Field>
-      <div className="mt-3">
-        <Field label="Motivo">
-          <textarea
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-            rows={3}
-            className="input-pdv resize-none"
-            placeholder="Ex.: Pagamento de fornecedor"
-          />
-        </Field>
-      </div>
-      <button
-        onClick={salvar}
-        className="mt-6 w-full h-14 rounded-xl bg-[#0B0B0F] text-white font-bold"
-      >
-        Registrar
-      </button>
-    </ModalShell>
-  );
-}
 
 type PedidoHist = {
   id: string;
