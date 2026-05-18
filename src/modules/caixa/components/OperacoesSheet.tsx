@@ -89,14 +89,13 @@ export function OperacoesSheet({
     try {
       await registrarMovimentacao({
         tenantId,
-        userId,
         tipo:
           op === "reforco" ? "suprimento" : op === "sangria" ? "sangria" : "saida",
         valor,
         motivo: motivo || null,
         categoria: op === "despesa" ? categoria : null,
         usuarioId: userId,
-      } as never);
+      });
       toast.success(`${OPERACAO_LABEL[op]} registrado`);
       onSaved?.();
       reset();
