@@ -8,6 +8,7 @@ import {
   Users,
   Settings,
   ClipboardList,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
@@ -19,6 +20,7 @@ type Item = {
     | "/$slug/admin/mesas"
     | "/$slug/admin/cardapio"
     | "/$slug/admin/estoque"
+    | "/$slug/admin/caixa"
     | "/$slug/admin/relatorios"
     | "/$slug/admin/equipe"
     | "/$slug/admin/ajustes";
@@ -38,6 +40,7 @@ export function AdminSidebar() {
     { to: "/$slug/admin/mesas", label: "Mesas", icon: ClipboardList },
     { to: "/$slug/admin/cardapio", label: "Cardápio", icon: Utensils },
     { to: "/$slug/admin/estoque", label: "Estoque", icon: Package, badge: estoqueCriticos },
+    { to: "/$slug/admin/caixa", label: "Caixa", icon: Wallet },
     { to: "/$slug/admin/relatorios", label: "Relatórios", icon: BarChart3 },
     { to: "/$slug/admin/equipe", label: "Equipe", icon: Users },
     { to: "/$slug/admin/ajustes", label: "Ajustes", icon: Settings },

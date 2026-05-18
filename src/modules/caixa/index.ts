@@ -3,3 +3,8 @@ export * from "./domain";
 export * from "./services/caixa.service";
 export * from "./contracts/events";
 export * from "./realtime/channels";
+export * from "./components/OperacoesSheet";
+export * from "./components/ValorNumpad";
+export * from "./components/CategoriaChips";
+export * from "./hooks/useMovimentacoes";
+export * from "./utils/exportCsv";

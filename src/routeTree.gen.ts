@@ -37,6 +37,7 @@ import { Route as SlugAdminLoginRouteImport } from './routes/$slug.admin.login'
 import { Route as SlugAdminEstoqueRouteImport } from './routes/$slug.admin.estoque'
 import { Route as SlugAdminEquipeRouteImport } from './routes/$slug.admin.equipe'
 import { Route as SlugAdminCardapioRouteImport } from './routes/$slug.admin.cardapio'
+import { Route as SlugAdminCaixaRouteImport } from './routes/$slug.admin.caixa'
 import { Route as SlugAdminAjustesRouteImport } from './routes/$slug.admin.ajustes'
 import { Route as SlugAdminEstoqueChecklistRouteImport } from './routes/$slug.admin.estoque.checklist'
 
@@ -180,6 +181,11 @@ const SlugAdminCardapioRoute = SlugAdminCardapioRouteImport.update({
   path: '/cardapio',
   getParentRoute: () => SlugAdminRoute,
 } as any)
+const SlugAdminCaixaRoute = SlugAdminCaixaRouteImport.update({
+  id: '/caixa',
+  path: '/caixa',
+  getParentRoute: () => SlugAdminRoute,
+} as any)
 const SlugAdminAjustesRoute = SlugAdminAjustesRouteImport.update({
   id: '/ajustes',
   path: '/ajustes',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/$slug/': typeof SlugIndexRoute
   '/central/': typeof CentralIndexRoute
   '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/caixa': typeof SlugAdminCaixaRoute
   '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
   '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
   '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
@@ -243,6 +250,7 @@ export interface FileRoutesByTo {
   '/$slug': typeof SlugIndexRoute
   '/central': typeof CentralIndexRoute
   '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/caixa': typeof SlugAdminCaixaRoute
   '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
   '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
   '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/$slug/': typeof SlugIndexRoute
   '/central/': typeof CentralIndexRoute
   '/$slug/admin/ajustes': typeof SlugAdminAjustesRoute
+  '/$slug/admin/caixa': typeof SlugAdminCaixaRoute
   '/$slug/admin/cardapio': typeof SlugAdminCardapioRoute
   '/$slug/admin/equipe': typeof SlugAdminEquipeRoute
   '/$slug/admin/estoque': typeof SlugAdminEstoqueRouteWithChildren
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
     | '/$slug/'
     | '/central/'
     | '/$slug/admin/ajustes'
+    | '/$slug/admin/caixa'
     | '/$slug/admin/cardapio'
     | '/$slug/admin/equipe'
     | '/$slug/admin/estoque'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/central'
     | '/$slug/admin/ajustes'
+    | '/$slug/admin/caixa'
     | '/$slug/admin/cardapio'
     | '/$slug/admin/equipe'
     | '/$slug/admin/estoque'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/$slug/'
     | '/central/'
     | '/$slug/admin/ajustes'
+    | '/$slug/admin/caixa'
     | '/$slug/admin/cardapio'
     | '/$slug/admin/equipe'
     | '/$slug/admin/estoque'
@@ -607,6 +619,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugAdminCardapioRouteImport
       parentRoute: typeof SlugAdminRoute
     }
+    '/$slug/admin/caixa': {
+      id: '/$slug/admin/caixa'
+      path: '/caixa'
+      fullPath: '/$slug/admin/caixa'
+      preLoaderRoute: typeof SlugAdminCaixaRouteImport
+      parentRoute: typeof SlugAdminRoute
+    }
     '/$slug/admin/ajustes': {
       id: '/$slug/admin/ajustes'
       path: '/ajustes'
@@ -637,6 +656,7 @@ const SlugAdminEstoqueRouteWithChildren =
 
 interface SlugAdminRouteChildren {
   SlugAdminAjustesRoute: typeof SlugAdminAjustesRoute
+  SlugAdminCaixaRoute: typeof SlugAdminCaixaRoute
   SlugAdminCardapioRoute: typeof SlugAdminCardapioRoute
   SlugAdminEquipeRoute: typeof SlugAdminEquipeRoute
   SlugAdminEstoqueRoute: typeof SlugAdminEstoqueRouteWithChildren
@@ -649,6 +669,7 @@ interface SlugAdminRouteChildren {
 
 const SlugAdminRouteChildren: SlugAdminRouteChildren = {
   SlugAdminAjustesRoute: SlugAdminAjustesRoute,
+  SlugAdminCaixaRoute: SlugAdminCaixaRoute,
   SlugAdminCardapioRoute: SlugAdminCardapioRoute,
   SlugAdminEquipeRoute: SlugAdminEquipeRoute,
   SlugAdminEstoqueRoute: SlugAdminEstoqueRouteWithChildren,
@@ -688,13 +709,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
