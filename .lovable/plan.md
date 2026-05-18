@@ -1,112 +1,130 @@
-# Criar `README.md` na raiz do projeto
+## Operações de caixa — separação por perfil
 
-Documento único, em pt-BR, descrevendo o estado atual do sistema (antes de qualquer mudança de planos por segmento). Servirá de referência pra qualquer pessoa (ou IA) que entrar no repo.
-
-## Local
-`/README.md` (raiz)
-
-## Estrutura do documento
-
-### 1. Visão geral
-- **Comanda** — PDV multi-tenant para restaurantes brasileiros.
-- Canais: cardápio digital público, mesa (QR), garçom, PDV balcão, KDS cozinha, admin, central master.
-- Multi-tenant por subdomínio (`{slug}.comanda.app`) + subdomínio reservado `central`.
-
-### 2. Stack
-- **Front**: React 19, TanStack Start 1.x (SSR), TanStack Router (file-based), TanStack Query, TailwindCSS v4, shadcn/ui, Lucide, Framer-less (animações via CSS).
-- **Back**: Supabase (Postgres + RLS + Realtime + Auth), TanStack server functions (`createServerFn`) e server routes (`/api/public/*` para webhooks).
-- **Runtime**: Cloudflare Workers (via `@cloudflare/vite-plugin`), `nodejs_compat`.
-- **Testes**: Vitest + Playwright (e2e).
-- **Fiscal**: integração NFE.io.
-
-### 3. Design system (resumo)
-- Tipografia: Bricolage Grotesque (display), DM Sans (corpo), JetBrains Mono (números/IDs).
-- Paleta: brasa `#FF5A1F`, limão `#C7F23B`, canvas `#FBF8F4`, inverse `#0B0B0F`, sucesso/atenção/erro/info.
-- Tokens em `src/styles.css` (oklch). Ícones Lucide stroke 2. Moeda `R$ 1.234,56`. Sem gradientes em UI operacional. Targets ≥44px.
-
-### 4. Arquitetura de pastas
-```
-src/
-├── routes/              # file-based ($slug.admin.*, central.*, api/public/*)
-├── modules/             # domínio (cardapio, pedidos, comandas, cozinha, caixa,
-│                        # mesas, pdv, estoque, fiscal, atendimento)
-│   └── <dominio>/
-│       ├── domain.ts
-│       ├── types/
-│       ├── services/    # acesso supabase + server functions
-│       ├── application/ # casos de uso
-│       ├── hooks/
-│       ├── realtime/    # canais postgres_changes
-│       └── contracts/   # eventos
-├── components/          # UI compartilhada (admin/, central/, cardapio/, garcom/, ui/)
-├── contexts/            # TenantContext, AdminContext
-├── hooks/               # use-tenant, use-auth, useFeature, usePedidos…
-├── shared/              # utils genéricos (format, cn, cpf, viacep)
-├── infrastructure/      # supabase wrappers
-├── integrations/supabase/  # client, client.server (admin), auth-middleware, auth-attacher, types
-└── lib/                 # helpers transversais (tenant-guard, tenant-query, central.functions…)
-```
-
-### 5. Multi-tenant
-- Resolução de slug em `TenantContext` por hostname.
-- `central.comanda.app` → painel master, fora do guard de tenant.
-- Toda query usa `tq(tenantId)` (`src/lib/tenant-query.ts`) que injeta `eq('tenant_id', …)`.
-- RLS no Postgres é o backstop. Funções `current_tenant_id()` / `current_user_papel()` SECURITY DEFINER.
-- Papéis: `master | admin | caixa | garcom | cozinha` (tabela `public.usuarios`, chaveada por email do JWT).
-
-### 6. Rotas principais
-Tabela com: `/central`, `/$slug` (cardápio), `/$slug/mesa/:n`, `/$slug/admin/*`, `/$slug/pdv`, `/$slug/kds`, `/$slug/garcom`, `/$slug/delivery`, `/acompanhar/:id`, `/comprovante/:id`, `/m/:token`, `/api/public/fiscal-webhook` — com guard e papel.
-
-### 7. Módulos
-Uma linha por módulo:
-- **cardapio** — vitrine pública + carrinho.
-- **pedidos** — fluxo de status, kanban admin, realtime.
-- **comandas** — mesa aberta, divisão de conta, fechamento.
-- **mesas** — sessão por QR, chamadas de garçom, notificação sonora.
-- **cozinha (KDS)** — estações, modo rush, marcar pronto.
-- **caixa** — fechamento e movimentações.
-- **pdv** — venda balcão.
-- **estoque** — itens, movimentações (entrada/saída/ajuste), KPIs, alertas.
-- **fiscal** — NFE.io, emissão, webhooks, status.
-- **atendimento** — chat.
-
-### 8. Server-side
-- `createServerFn` com `requireSupabaseAuth` para tudo autenticado.
-- `attachSupabaseAuth` global em `src/start.ts`.
-- `supabaseAdmin` só em `*.server.ts` e rotas `/api/public/*` (após verificar assinatura).
-- Webhooks: HMAC com `timingSafeEqual`.
-
-### 9. Features flags
-- Tabela `features_tenant (tenant_id, feature, ativo)`.
-- Hook `useFeature(tenantId, key, fallback=true)` com cache + listeners.
-- Catálogo em `FEATURES_DISPONIVEIS` (`pdv`, `kds`, `garcom`, `delivery`, `balcao`, `mesa`, `relatorios_avancados`, `impressao_termica`, `nota_fiscal`).
-- **Próximo passo planejado** (não aplicado): planos por segmento (Balcão/Delivery/Mesa/Bar) via RPC `aplicar_plano` — ver chat.
-
-### 10. Banco
-- ~20 migrations em `supabase/migrations/`.
-- Tabelas principais: `tenants`, `usuarios`, `produtos`, `categorias`, `pedidos`, `itens_pedido`, `comandas`, `mesas`, `estacoes`, `caixas`, `movimentacoes_caixa`, `estoque_itens`, `estoque_movimentacoes`, `notas_fiscais`, `chamadas_garcom`, `features_tenant`, `configuracoes`, `auditoria`, `notificacoes_outbox`.
-- Timestamps pt-BR: `criado_em` / `atualizado_em` com trigger `update_atualizado_em()`.
-
-### 11. Scripts & qualidade
-- `bun dev`, `bun run build`, `bun run lint`, `bun run format`, `bun test` (vitest), `bunx playwright test`.
-- `scripts/check-architecture.mjs` e `scripts/check-brand-assets.mjs` rodam no pre-build.
-- CI em `.github/workflows/ci.yml`.
-
-### 12. Deploy
-- Cloudflare Workers via `wrangler.jsonc`.
-- URLs: preview `project--{id}-dev.lovable.app`, prod `project--{id}.lovable.app`, custom `comandanamao.com.br`.
-- DNS wildcard `*.comandanamao.com.br` para multi-tenant.
-
-### 13. Convenções
-- Imports `@/...`. Sem cores hex hardcoded em componentes (usar tokens).
-- Tenant sempre via `tq()` ou RLS.
-- Server fn em `*.functions.ts` (client-safe), helpers só-server em `*.server.ts`.
-- Não usar Supabase Edge Functions — usar TanStack server fns/routes.
-
-### 14. Roadmap próximo
-- Planos por segmento operacional (RPC `aplicar_plano` + UI no central) — **plano em discussão, não implementado**.
-- Estoque Fase 2 (ficha técnica, baixa automática).
+Decisão chave: **caixa opera turno, admin gerencia financeiro**. Reforço/Sangria ficam no PDV (rotina do operador), Despesa migra para o painel admin (responsabilidade do dono), junto com histórico, KPIs e exportação.
 
 ---
 
-Tamanho estimado: ~250 linhas de markdown. Sem emojis. Em pt-BR.
+### 1. PDV — substituir `CaixaModal` por `OperacoesSheet` (2 cards)
+
+`src/routes/$slug.pdv.tsx`: remover o `CaixaModal` inline (linhas ~1310–1390) e o botão "Caixa" passa a abrir o novo sheet.
+
+**Novo componente** `src/modules/caixa/components/OperacoesSheet.tsx` (vaul Drawer):
+- 2 cards lado a lado (`grid-cols-2`, h-32): `Reforço` (ArrowDownToLine, success) · `Sangria` (ArrowUpFromLine, destructive)
+- Nota discreta `text-muted-foreground text-xs`: "Despesas ficam no painel admin."
+- Ao tocar → empilha a tela de valor dentro do mesmo Drawer (substitui conteúdo, mantém handle)
+
+**Tela de valor** `src/modules/caixa/components/ValorNumpad.tsx` (reusável PDV + admin):
+- Display: `font-mono text-5xl` "R$ 0,00" (acumula centavos: tecla 1 → 0,01; 1,2,3 → 1,23)
+- Numpad 3×4, botões `h-12` (PDV) / `h-14` (admin), `motion-safe:active:scale-[0.97]` 80ms
+- Layout `[1][2][3] [4][5][6] [7][8][9] [⌫][0][OK]`
+- Textarea motivo opcional (2 linhas) — vira obrigatório quando prop `motivoObrigatorio`
+- Slot de chips opcional acima do motivo (usado pela Despesa)
+- Botão OK na cor da operação; desabilita se `valor <= 0` ou validação pendente
+- Submit: fecha otimisticamente → insert via service → toast; rollback + reabrir em erro
+
+---
+
+### 2. Admin — nova rota `/$slug/admin/caixa`
+
+`src/routes/$slug.admin.caixa.tsx` (guard `["admin"]`, herda do `_admin` que já bloqueia caixa/garçom).
+
+`src/components/admin/AdminSidebar.tsx`: novo item `{ to: "/$slug/admin/caixa", icon: Wallet, label: "Caixa" }` antes de Relatórios.
+
+**Layout da página:**
+- **KPIs (3 cards)** Bricolage tabular: `Saldo do período` (sucesso se ≥ 0, erro se negativo) · `Entradas` (text-success) · `Saídas` (text-destructive)
+- **Toolbar**:
+  - Chips de período: `Hoje · 7 dias · 30 dias · Período` (último abre dois `<input type=date>` lado a lado)
+  - Select tipo: `Todos · Reforço · Sangria · Despesa`
+  - Busca debounced 300ms por motivo (`useDebouncedValue`)
+  - Botão primário "Nova operação" (brasa) → abre `OperacoesSheet` versão admin com 3 cards (inclui Despesa)
+  - Botão secundário "Exportar CSV" (outline, Download icon)
+- **Tabela** `Data/hora · Operação · Categoria · Motivo · Valor · Usuário`:
+  - Badges: Reforço `bg-success/15 text-success`, Sangria `bg-destructive/15 text-destructive`, Despesa `bg-warning/15 text-warning`
+  - Valor `font-mono tabular-nums`, sinal `+` verde / `−` vermelho
+  - Empty state via `EmptyState` (icon Wallet)
+  - Skeleton durante carregamento
+
+---
+
+### 3. Sheet de despesa (só admin)
+
+Mesmo `OperacoesSheet`, mas variante `mode="admin"` mostra 3 cards. Tocar **Despesa** → `ValorNumpad` com:
+- Chips de categoria (obrigatório): `Fornecedor · Insumos · Gás/Energia · Limpeza · Manutenção · Outros` — exportados de `domain.ts` como `CATEGORIAS_DESPESA`
+- Motivo obrigatório (textarea 2 linhas)
+- Confirmar habilita só com `valor > 0 && categoria && motivo.trim()`
+- Insert com `tipo: "saida"` + `categoria` + `motivo`
+
+---
+
+### 4. Migration
+
+```sql
+ALTER TABLE public.movimentacoes_caixa
+  ADD COLUMN categoria text;
+
+ALTER TABLE public.movimentacoes_caixa
+  ADD CONSTRAINT movimentacoes_caixa_categoria_len
+  CHECK (categoria IS NULL OR char_length(categoria) <= 40);
+
+CREATE INDEX IF NOT EXISTS idx_mov_caixa_tenant_criado
+  ON public.movimentacoes_caixa (tenant_id, criado_em DESC);
+```
+
+RLS atual (`mov_caixa_auth`) já cobre a nova coluna — sem alterações.
+
+---
+
+### 5. Backend / service
+
+`src/modules/caixa/types/caixa.types.ts`: adicionar `categoria?: string | null` em `MovimentacaoInput`.
+
+`src/modules/caixa/services/caixa.service.ts`: repassar `categoria` no insert; manter auditoria de sangria/suprimento e adicionar auditoria para despesa (`acao: "caixa.fechar"` com `detalhes.subtipo: "despesa"`).
+
+`src/modules/caixa/domain.ts`: exportar
+```ts
+export const CATEGORIAS_DESPESA = [
+  "Fornecedor","Insumos","Gás/Energia","Limpeza","Manutenção","Outros"
+] as const;
+```
+
+Novo hook `src/modules/caixa/hooks/useMovimentacoes.ts`: lista por período/tipo/busca + cálculo de KPIs derivados (saldo/entradas/saídas) + realtime via canal existente.
+
+Util `src/modules/caixa/utils/exportCsv.ts`: gera Blob com BOM `\uFEFF`, separador `;`, valores BRL formatados, faz download via `<a download>`.
+
+---
+
+### 6. Tokens e regras visuais (obrigatório)
+
+- Cores: só tokens (`text-success`, `bg-destructive/15`, `text-warning`, `bg-brasa`, etc.) — zero hex em componentes
+- Ícones: apenas Lucide stroke 2 (`Wallet, ArrowDownToLine, ArrowUpFromLine, Receipt, Download, Search, Calendar, Delete`)
+- Fontes: `font-mono` em valores e horários, `font-sans` (DM Sans) em labels, `font-display` (Bricolage) em KPIs
+- Animação: `vaul` padrão + `motion-safe:active:scale-[0.97]` 80ms no numpad
+- Currency: sempre `R$ 1.234,56` via `formatBRL`
+- Targets ≥ 44px (numpad PDV h-12 ≈ 48; admin h-14)
+
+---
+
+### Arquivos tocados (resumo)
+
+**Novos:**
+- `src/modules/caixa/components/OperacoesSheet.tsx`
+- `src/modules/caixa/components/ValorNumpad.tsx`
+- `src/modules/caixa/components/CategoriaChips.tsx`
+- `src/modules/caixa/hooks/useMovimentacoes.ts`
+- `src/modules/caixa/utils/exportCsv.ts`
+- `src/routes/$slug.admin.caixa.tsx`
+
+**Editados:**
+- `src/routes/$slug.pdv.tsx` (remove `CaixaModal`, usa `OperacoesSheet mode="pdv"`)
+- `src/components/admin/AdminSidebar.tsx` (item Caixa)
+- `src/modules/caixa/services/caixa.service.ts` (`categoria` + auditoria despesa)
+- `src/modules/caixa/types/caixa.types.ts` (`categoria`)
+- `src/modules/caixa/domain.ts` (`CATEGORIAS_DESPESA`)
+- `src/modules/caixa/index.ts` (reexports)
+
+**Migration:** 1 (coluna + check + index).
+
+---
+
+### Fora de escopo (confirmado)
+Fiado / pré-pago · fechamento mensal / DRE · foto de comprovante · múltiplos caixas simultâneos.
