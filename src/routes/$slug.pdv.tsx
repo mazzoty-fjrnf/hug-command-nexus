@@ -26,6 +26,7 @@ import { formatBRL } from "@/lib/format";
 import { abrirComanda, onPedidoCriado } from "@/lib/comandas";
 import { tq } from "@/lib/tenant-query";
 import { requireTenantAndRole } from "@/lib/tenant-guard";
+import { OperacoesSheet } from "@/modules/caixa/components/OperacoesSheet";
 
 export const Route = createFileRoute("/$slug/pdv")({
   beforeLoad: ({ params }) => requireTenantAndRole(params.slug, ["admin", "caixa"]),
